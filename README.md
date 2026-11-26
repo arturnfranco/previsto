@@ -2,7 +2,7 @@
 
 Aplicação web privada para acompanhar compras parceladas e assinaturas de cartão de crédito, centralizar compromissos financeiros e prever despesas futuras sem depender de planilhas.
 
-**Status:** planejamento inicial concluído; implementação ainda não iniciada.
+**Status:** M1 concluído com validação local — base React/TypeScript, ferramentas de qualidade e Supabase local configurados. Autenticação e módulos financeiros serão implementados nos próximos marcos.
 
 O Previsto é destinado inicialmente a um único usuário, com uso prioritário no computador e acesso responsivo pelo celular. Os dados são cadastrados manualmente e sincronizados entre dispositivos. Os valores representam compromissos previstos, não pagamentos realizados nem a fatura integral do cartão.
 
@@ -18,48 +18,49 @@ Acesso privado por e-mail e senha, sem cadastro público. Consulte o [PRD](docs/
 
 ## Stack tecnológica
 
-| Camada | Tecnologias |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, React Router |
-| Interface | Tailwind CSS, shadcn/ui, Recharts |
-| Formulários e datas | React Hook Form, Zod, date-fns |
-| Estado remoto | TanStack Query |
-| Backend | Supabase Auth, PostgreSQL, RLS |
-| Testes e qualidade | Vitest, Testing Library, Playwright, ESLint, Prettier |
-| Ferramentas e entrega | pnpm, Supabase CLI, GitHub Actions, Vercel |
+| Camada                | Tecnologias                                           |
+| --------------------- | ----------------------------------------------------- |
+| Frontend              | React, TypeScript, Vite, React Router                 |
+| Interface             | Tailwind CSS, shadcn/ui, Recharts                     |
+| Formulários e datas   | React Hook Form, Zod, date-fns                        |
+| Estado remoto         | TanStack Query                                        |
+| Backend               | Supabase Auth, PostgreSQL, RLS                        |
+| Testes e qualidade    | Vitest, Testing Library, Playwright, ESLint, Prettier |
+| Ferramentas e entrega | pnpm, Supabase CLI, GitHub Actions, Vercel            |
 
 ## Desenvolvimento local
 
-> **Instruções planejadas:** os scripts, dependências e arquivos de configuração serão criados e validados durante a implementação. Os comandos abaixo ainda não foram testados neste repositório.
+A versão de Node está em `.nvmrc` e a do pnpm em `package.json`. O Supabase CLI é uma dependência local, executada pelos scripts pnpm. As versões e os resultados da validação estão no [plano](docs/PLAN.md).
 
 ### Pré-requisitos
 
-- Git, Node.js e pnpm (versões compatíveis a fixar no setup).
-- Supabase CLI e ambiente de containers compatível com Docker.
+- Git, Node.js 22.23.4 e pnpm 11.15.1.
+- Docker Engine em execução. O setup foi conferido com Docker 28.1.1.
 
-### Execução prevista
+### Execução local
 
 1. Clonar o repositório e acessar sua raiz.
-2. Instalar as dependências com `pnpm install`.
-3. Iniciar o Supabase local com `pnpm db:start` e preparar o banco conforme as migrations e instruções de setup.
-4. Criar o arquivo de configuração local a partir de `.env.example`, utilizando a URL e a chave pública do Supabase local.
-5. Configurar uma conta de teste local conforme as instruções que serão documentadas no setup.
-6. Executar `pnpm dev` e acessar a URL informada pelo Vite.
+2. Instalar as dependências com `pnpm install --frozen-lockfile`.
+3. Iniciar o Supabase local com `pnpm db:start`. Na primeira execução, o Docker baixa as imagens. O projeto local se chama `previsto` e utiliza as portas 54320 a 54324. Conferir conflitos com outros projetos antes de iniciar.
+4. Copiar `.env.example` para `.env.local` e preencher apenas a URL local e a chave pública/publicável informadas pelo CLI. Essa configuração será consumida a partir do M2. Chaves administrativas ficam fora do frontend.
+5. Executar `pnpm dev` e acessar `http://127.0.0.1:5173`. No M1 a página mostra o estado de desenvolvimento.
+6. Executar `pnpm check` para lint, formatação, tipos, teste de componente e build. Para conferir o build, usar `pnpm preview` e acessar `http://127.0.0.1:4173`.
+7. Parar o backend local com `pnpm db:stop`, que preserva seus dados. O cadastro público está desabilitado. A conta fictícia administrativa e os testes de login serão preparados no M2.
 
 Não utilizar credenciais ou dados reais de produção no desenvolvimento. Nunca versionar segredos.
 
-## Comandos previstos
+## Comandos disponíveis
 
-| Comando | Finalidade |
-| --- | --- |
-| `pnpm dev` / `pnpm build` / `pnpm preview` | Desenvolvimento, build e visualização local do build |
-| `pnpm lint` / `pnpm typecheck` | Qualidade estática e tipagem |
-| `pnpm format` / `pnpm format:check` | Formatação e verificação |
-| `pnpm test` | Testes unitários e de componentes |
-| `pnpm test:e2e` / `pnpm test:db` | Testes de fluxos críticos e banco |
-| `pnpm check` | Verificações estáticas, testes unitários e de componentes e build |
-| `pnpm db:start` / `pnpm db:stop` | Iniciar e parar o Supabase local |
-| `pnpm db:reset` / `pnpm db:types` | Recriar o banco local (apaga dados locais) e gerar tipos |
+| Comando                                    | Finalidade                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build` / `pnpm preview` | Desenvolvimento, build e visualização local do build              |
+| `pnpm lint` / `pnpm typecheck`             | Qualidade estática e tipagem                                      |
+| `pnpm format` / `pnpm format:check`        | Formatação e verificação                                          |
+| `pnpm test`                                | Testes unitários e de componentes                                 |
+| `pnpm check`                               | Verificações estáticas, testes unitários e de componentes e build |
+| `pnpm db:start` / `pnpm db:stop`           | Iniciar e parar o Supabase local                                  |
+
+Os scripts `test:e2e`, `test:db`, `db:reset` e `db:types` serão acrescentados com os primeiros cenários e migrations nos marcos seguintes. O CI atual executa `pnpm check` com instalação congelada. Banco e E2E entrarão quando seus cenários existirem.
 
 ## Estrutura planejada
 
@@ -70,7 +71,7 @@ previsto/
 ├── docs/
 │   ├── PRD.md
 │   ├── ARCHITECTURE.md
-│   └── PLAN.md          # a elaborar pelo Codex
+│   └── PLAN.md
 ├── src/
 │   ├── app/
 │   ├── features/
@@ -89,7 +90,7 @@ previsto/
 - [PRD.md](docs/PRD.md): requisitos, escopo, regras e critérios de aceitação.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): decisões técnicas, modelagem, segurança e infraestrutura.
 - [AGENTS.md](AGENTS.md): instruções de engenharia e fluxo de trabalho para agentes.
-- `docs/PLAN.md`: plano de implementação a elaborar e aprovar antes do desenvolvimento.
+- [PLAN.md](docs/PLAN.md): plano aprovado, progresso e evidências de validação.
 
 Trabalhar em tarefas pequenas e autorizadas, validar localmente e utilizar Conventional Commits em inglês. O usuário gerencia branches, revisa alterações e realiza commits. Código em inglês; documentação e interface em português brasileiro.
 

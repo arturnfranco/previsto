@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Os oito marcos de implementação aguardam autorização. O repositório contém documentação e os comandos de desenvolvimento descritos no README ainda são previstos.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 concluído com validação local registrada abaixo. M2 a M8 aguardam autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -16,14 +16,14 @@ Os documentos concordam sobre escopo, stack, privacidade, cálculo sob demanda e
 
 Os identificadores do diagnóstico inicial foram preservados. D01 foi encerrada pela confirmação da versão. D06, D07, D08, D10 e D11 foram resolvidas pelo PRD v1.1 e seus resultados estão nos critérios dos marcos. Para as questões abaixo, registrar a decisão e um exemplo quando a tarefa correspondente for autorizada. Elas não bloqueiam a preparação do ambiente local.
 
-| ID | Evidência e questão a resolver | Quando é necessária |
-| --- | --- | --- |
-| D02 | RN-021 e CA-027 rejeitam dias **nominais** iguais. Falta definir o ciclo quando dois dias nominais válidos coincidem **após o ajuste**, como fechamento 30 e vencimento 31 em fevereiro. | M3, antes de implementar esse caso no cálculo de fatura. |
-| D03 | RN-021 e CA-028 definem a vigência atual ou futura e a preservação do mês das parcelas. Falta decidir transições dentro do mês, como vencimento antigo dia 20 e novo dia 10 com vigência no dia 15. Documentar os vencimentos esperados para preservar o histórico e evitar lacunas ou duplicações. | M3, antes de implementar a transição ambígua. |
-| D04 | Arquitetura §§5 e 12 exige cobertura histórica e veda inventar calendário. Definir como obter o calendário inicial para compromissos anteriores ao cadastro do cartão, inclusive compra antiga sem data original. Especificar o que o usuário informa quando falta histórico. | M3 para criação do cartão, M4 e M5 para entradas antigas. |
-| D05 | Arquitetura §5 prevê unicidade por entidade e vigência. Definir se uma alteração já agendada para a mesma data pode ser substituída ou deve ser recusada, e o efeito de inserir uma vigência antes de outra futura. Considerar calendário e versões de assinatura. | M3 para cartões e M5 para assinaturas. |
-| D09 | RN-026 fixa status e progresso pelo **mês atual**, inclusive durante todo o mês da última parcela. Resta confirmar o fuso de referência se dois dispositivos divergirem sobre o dia ou o mês atual, conforme arquitetura §§6.1 e 12. | Ao definir “hoje” para vigências em M3 e para as listagens em M4–M5. |
-| D12 | RNF-007 e arquitetura §9 fixam backup externo semanal e retenção dos últimos 12 backups bem-sucedidos. Definir armazenamento, executor, gestão das credenciais e recuperação de Auth. Verificar os limites dos planos no provisionamento. | M8, antes de provisionar ou confiar dados reais ao serviço. |
+| ID  | Evidência e questão a resolver                                                                                                                                                                                                                                                                      | Quando é necessária                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| D02 | RN-021 e CA-027 rejeitam dias **nominais** iguais. Falta definir o ciclo quando dois dias nominais válidos coincidem **após o ajuste**, como fechamento 30 e vencimento 31 em fevereiro.                                                                                                            | M3, antes de implementar esse caso no cálculo de fatura.             |
+| D03 | RN-021 e CA-028 definem a vigência atual ou futura e a preservação do mês das parcelas. Falta decidir transições dentro do mês, como vencimento antigo dia 20 e novo dia 10 com vigência no dia 15. Documentar os vencimentos esperados para preservar o histórico e evitar lacunas ou duplicações. | M3, antes de implementar a transição ambígua.                        |
+| D04 | Arquitetura §§5 e 12 exige cobertura histórica e veda inventar calendário. Definir como obter o calendário inicial para compromissos anteriores ao cadastro do cartão, inclusive compra antiga sem data original. Especificar o que o usuário informa quando falta histórico.                       | M3 para criação do cartão, M4 e M5 para entradas antigas.            |
+| D05 | Arquitetura §5 prevê unicidade por entidade e vigência. Definir se uma alteração já agendada para a mesma data pode ser substituída ou deve ser recusada, e o efeito de inserir uma vigência antes de outra futura. Considerar calendário e versões de assinatura.                                  | M3 para cartões e M5 para assinaturas.                               |
+| D09 | RN-026 fixa status e progresso pelo **mês atual**, inclusive durante todo o mês da última parcela. Resta confirmar o fuso de referência se dois dispositivos divergirem sobre o dia ou o mês atual, conforme arquitetura §§6.1 e 12.                                                                | Ao definir “hoje” para vigências em M3 e para as listagens em M4–M5. |
+| D12 | RNF-007 e arquitetura §9 fixam backup externo semanal e retenção dos últimos 12 backups bem-sucedidos. Definir armazenamento, executor, gestão das credenciais e recuperação de Auth. Verificar os limites dos planos no provisionamento.                                                           | M8, antes de provisionar ou confiar dados reais ao serviço.          |
 
 Os seis conjuntos de dados da arquitetura §5 são o modelo lógico **proposto**. Revisar os campos, relacionamentos e restrições do trecho correspondente antes da primeira migration de cada funcionalidade. A aprovação de um marco técnico não resolve por si só as decisões de produto.
 
@@ -35,11 +35,21 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Entrada:** autorização para o bootstrap. **Referências:** arquitetura §§2–4, 8, 10–11 e README, desenvolvimento local.
 
-- [ ] Conferir Node, pnpm, Supabase CLI e runtime de containers no ambiente local. Selecionar versões compatíveis, fixar Node e pnpm e versionar o lockfile. Configurar React, Vite, TypeScript estrito e as ferramentas aprovadas conforme o uso.
-- [ ] Preparar comandos de desenvolvimento, qualidade, testes unitários/componentes e build, configuração local do Supabase, arquivos ignorados e `.env.example` com placeholders. Introduzir os comandos de banco e E2E junto aos primeiros cenários executáveis.
-- [ ] Preparar CI com instalação por lockfile congelado e verificações disponíveis. Documentar no README futuro apenas procedimentos verificados e registrar os comandos ainda pendentes.
+- [x] Conferir Node, pnpm, Supabase CLI e runtime de containers no ambiente local. Selecionar versões compatíveis, fixar Node e pnpm e versionar o lockfile. Configurar React, Vite, TypeScript estrito e as ferramentas aprovadas conforme o uso.
+- [x] Preparar comandos de desenvolvimento, qualidade, testes unitários/componentes e build, configuração local do Supabase, arquivos ignorados e `.env.example` com placeholders. Introduzir os comandos de banco e E2E junto aos primeiros cenários executáveis.
+- [x] Preparar CI com instalação por lockfile congelado e verificações disponíveis. Documentar no README futuro apenas procedimentos verificados e registrar os comandos ainda pendentes.
 
 **Saída verificável.** A partir da configuração documentada, iniciar o frontend e o Supabase local, executar `pnpm check` e abrir o build com `pnpm preview`. Conferir que configuração privada fica fora do repositório e que o CI usa ambiente isolado. Registrar separadamente execução local e execução efetiva no GitHub.
+
+**Evidências do M1 em 26/11/2026.** Node 22.23.4, pnpm 11.15.1 e Docker 28.1.1 conferidos. React 19.3.1, TypeScript 6.0.3, Vite 8.3.0, Tailwind 4.3.5, Vitest 5.1.2 e Supabase CLI 3.4.0 fixados no projeto. TypeScript foi selecionado dentro da faixa suportada pelo lint. Vite foi fixado numa versão anterior para respeitar a idade mínima de publicação verificada pelo pnpm. O lockfile foi regenerado sem exceções a essa política.
+
+- `pnpm install --frozen-lockfile` passou.
+- `pnpm check` passou, incluindo um teste de componente e o build.
+- Desenvolvimento e preview serviram HTML, JavaScript e CSS por HTTP local. A renderização foi coberta pelo teste de componente. A inspeção visual em navegador permanece pendente.
+- `pnpm db:start` e `pnpm exec supabase status` passaram. O endpoint local `/auth/v1/health` respondeu com sucesso. O download inicial teve limites de requisições e foi recuperado pelo CLI. `pnpm db:stop` passou e preservou os dados locais.
+- O workflow de GitHub Actions foi preparado. A execução remota depende do envio pelo proprietário e permanece pendente.
+- `test:db`, `test:e2e`, `db:reset` e `db:types` aguardam os primeiros cenários e migrations, conforme a tarefa M1. Nenhuma regra financeira, tabela de produto ou autenticação da interface foi implementada neste marco.
+- Revisão do diff e arquivos novos realizada. Configuração local, dependências instaladas e artefatos de build estão ignorados. PRD, arquitetura e AGENTS.md foram preservados.
 
 ### M2 · Sessão, navegação privada e tema
 
@@ -116,28 +126,28 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 ## Testes, riscos e evidências de conclusão
 
-| Onde verificar | Risco e evidência esperada |
-| --- | --- |
-| Vitest, domínio puro | Começar cada regra financeira pelos exemplos do PRD. Fixar relógio e datas civis. Exercitar resto em centavos, limites, fevereiro bissexto/comum, virada de ano, ajustes de vigência e ambos os lados do fechamento. Conferir soma das parcelas, invariância de meses confirmados e exclusão da cobrança exatamente na data de cancelamento. |
+| Onde verificar               | Risco e evidência esperada                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitest, domínio puro         | Começar cada regra financeira pelos exemplos do PRD. Fixar relógio e datas civis. Exercitar resto em centavos, limites, fevereiro bissexto/comum, virada de ano, ajustes de vigência e ambos os lados do fechamento. Conferir soma das parcelas, invariância de meses confirmados e exclusão da cobrança exatamente na data de cancelamento.                                                                                                                                                                                                                     |
 | PostgreSQL e Supabase locais | Por migration, executar `pnpm test:db` e versionar tipos de `pnpm db:types`. Testar leitura e mutações com anônimo, proprietário e segundo usuário fictício, inclusive `WITH CHECK`, FKs compostas e permissões de RPC quando usada. Testar os limites da RN-025 no formulário e no banco nos marcos M3 a M5 conforme o campo: até 120 caracteres em nomes e descrições, 1.000 em observações e R$ 999.999,99 por compromisso. Verificar falha parcial da versão inicial, concorrência na mesma vigência e bloqueio de exclusão de vínculos ativos e históricos. |
-| Testing Library e Playwright | Testar entradas inválidas, confirmações, erro de gravação e atualização após sucesso. Verificar proteção de dados, pesquisa/filtros/ordenação, tema e sincronização com contextos independentes. Usar banco e fixtures locais isolados. |
-| Completude das consultas | Uma leitura truncada ou restrita às datas de cobrança visíveis pode subestimar saldo e histórico. Testar volume que atravesse um lote de leitura e vencimentos na borda da janela. Restringir geração de recorrências à janela necessária e conferir o saldo de compras além dela. |
-| Operação local e CI | Usar `pnpm db:start` e `pnpm db:stop` no ambiente local. Validar migrations desde banco vazio. Antes de `pnpm db:reset`, confirmar que o alvo é local e descartável e preservar dados do usuário. Rodar `pnpm check` por implementação, `pnpm test:db` em mudança SQL/integridade/RLS e `pnpm test:e2e` nos fluxos críticos afetados. |
+| Testing Library e Playwright | Testar entradas inválidas, confirmações, erro de gravação e atualização após sucesso. Verificar proteção de dados, pesquisa/filtros/ordenação, tema e sincronização com contextos independentes. Usar banco e fixtures locais isolados.                                                                                                                                                                                                                                                                                                                          |
+| Completude das consultas     | Uma leitura truncada ou restrita às datas de cobrança visíveis pode subestimar saldo e histórico. Testar volume que atravesse um lote de leitura e vencimentos na borda da janela. Restringir geração de recorrências à janela necessária e conferir o saldo de compras além dela.                                                                                                                                                                                                                                                                               |
+| Operação local e CI          | Usar `pnpm db:start` e `pnpm db:stop` no ambiente local. Validar migrations desde banco vazio. Antes de `pnpm db:reset`, confirmar que o alvo é local e descartável e preservar dados do usuário. Rodar `pnpm check` por implementação, `pnpm test:db` em mudança SQL/integridade/RLS e `pnpm test:e2e` nos fluxos críticos afetados.                                                                                                                                                                                                                            |
 
 Em cada entrega, registrar aqui comandos executados, resultados e limitações. Revisar também arquivos novos, documentação operacional afetada e ausência de segredos. Os critérios transversais são os do AGENTS.md §6. Se uma verificação obrigatória estiver indisponível durante o bootstrap, registrar seu impacto antes de dar o marco como validado.
 
 ## Acompanhamento
 
-| Estado | Marco | Evidência |
-| --- | --- | --- |
-| Revisado, aguardando aprovação | Planejamento | Diagnóstico revisto com o PRD v1.1. RN-021 a RN-027, RNF-007 e CA-027 a CA-034 incorporados aos marcos. |
-| Pendente | M1 · Ambiente local | — |
-| Pendente | M2 · Sessão e navegação | — |
-| Pendente | M3 · Cartões e categorias | — |
-| Pendente | M4 · Compras | — |
-| Pendente | M5 · Assinaturas | — |
-| Pendente | M6 · Dashboard | — |
-| Pendente | M7 · Homologação | — |
-| Pendente | M8 · Operação | — |
+| Estado    | Marco                     | Evidência                                                                            |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| Aprovado  | Planejamento              | Aprovação do proprietário registrada na conversa.                                    |
+| Concluído | M1 · Ambiente local       | Evidências locais registradas no marco acima. CI remoto e inspeção visual pendentes. |
+| Pendente  | M2 · Sessão e navegação   | —                                                                                    |
+| Pendente  | M3 · Cartões e categorias | —                                                                                    |
+| Pendente  | M4 · Compras              | —                                                                                    |
+| Pendente  | M5 · Assinaturas          | —                                                                                    |
+| Pendente  | M6 · Dashboard            | —                                                                                    |
+| Pendente  | M7 · Homologação          | —                                                                                    |
+| Pendente  | M8 · Operação             | —                                                                                    |
 
 As caixas em cada marco acompanham as tarefas. Ao concluir uma, marcar apenas o que foi efetivamente entregue. Atualizar o estado do marco e a referência à evidência após verificar seu critério de saída.
