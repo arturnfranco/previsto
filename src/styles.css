@@ -52,6 +52,7 @@ label {
   gap: 0.3rem;
 }
 input:not([type='radio']),
+select,
 button {
   border: 1px solid #879b90;
   border-radius: 0.45rem;

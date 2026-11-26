@@ -4,6 +4,8 @@
 **Data:** 26/11/2026\
 **Escopo:** MVP de uso pessoal
 
+**Revisão aprovada durante o M3.** O cartão usa o dia de vencimento e a antecedência do fechamento. O mês de pagamento previsto da primeira parcela é confirmado pelo usuário.
+
 ## 1. Visão e objetivos
 
 O Previsto é uma aplicação web privada para acompanhar compras parceladas e assinaturas cobradas em cartões de crédito. Seus objetivos, com igual prioridade, são substituir a planilha atual, centralizar compromissos e oferecer previsibilidade financeira.
@@ -28,16 +30,16 @@ Cinco módulos: Dashboard, Parceladas, Assinaturas, Cartões e Configurações. 
 
 ### 4.2 Cartões
 
--   **RF-004:** Cadastrar, consultar e editar cartões com nome, instituição financeira, dia de fechamento, dia de vencimento e cor de identificação.
+-   **RF-004:** Cadastrar, consultar e editar cartões com nome, instituição financeira, dia nominal de vencimento, quantidade de dias corridos de antecedência do fechamento e cor de identificação.
 -   **RF-005:** Desativar cartões, preservando histórico e compromissos existentes. Excluir definitivamente apenas cartões sem registros vinculados.
--   **RF-006:** Alterar fechamento e vencimento com data de vigência informada pelo usuário, preservando vencimentos históricos.
+-   **RF-006:** Alterar o dia de vencimento e a antecedência do fechamento com data de vigência informada pelo usuário, preservando vencimentos históricos.
 -   **RF-007:** Oferecer pesquisa, filtros e ordenação na listagem.
 
 ### 4.3 Compras parceladas
 
 -   **RF-008:** Cadastrar compras com descrição, cartão, categoria obrigatória, quantidade de parcelas, valor e informações de calendário; observações opcionais.
 -   **RF-009:** Permitir informar valor total ou valor individual da parcela, calculando o outro valor.
--   **RF-010:** Permitir cadastro pela data original e mês/ano da primeira parcela, sugerido automaticamente pelo calendário do cartão e ajustável manualmente.
+-   **RF-010:** No cadastro pela data original, exigir a indicação do mês/ano de pagamento previsto da primeira parcela. O calendário pode sugerir o mês. A confirmação ou o ajuste manual do usuário determina o mês salvo.
 -   **RF-011:** Permitir cadastro de compras antigas pelo número da parcela de referência e seu mês/ano de vencimento, inferindo o primeiro mês. Nesta modalidade a data original é opcional.
 -   **RF-012:** Editar compras e recalcular todo o cronograma, inclusive meses anteriores.
 -   **RF-013:** Excluir compras definitivamente mediante confirmação, inclusive compras canceladas ou estornadas.
@@ -76,7 +78,7 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 ### 5.1 Calendário e valores
 
 -   **RN-001:** Agrupar compromissos pelo mês de vencimento previsto da fatura, não pela data original da compra ou cobrança.
--   **RN-002:** Uma cobrança anterior ao fechamento pertence à fatura que está fechando; no dia do fechamento ou depois, pertence ao ciclo seguinte. O vencimento deve corresponder ao ciclo de fechamento aplicável. A sugestão de primeira parcela de compras admite ajuste manual.
+-   **RN-002:** Uma cobrança anterior ao fechamento pertence à fatura que está fechando; no dia do fechamento ou depois, pertence ao ciclo seguinte. Cada fatura vence no dia nominal do respectivo mês, ajustado pela RN-003. O fechamento ocorre a quantidade configurada de dias corridos antes desse vencimento. Nas compras, o mês de pagamento previsto confirmado pelo usuário prevalece sobre a sugestão.
 -   **RN-003:** Dias inexistentes são ajustados ao último dia válido do mês, sem alterar o dia nominal dos meses seguintes. Considerar anos bissextos e transições de ano. Não ajustar por feriados ou finais de semana.
 -   **RN-004:** Trabalhar com precisão de centavos. Para valor total T em centavos e N parcelas, calcular quociente inteiro q e resto r; as primeiras r parcelas valem q+1 centavos, as demais q. A soma deve ser T. Quando informado o valor individual, o total é o valor multiplicado por N.
 -   **RN-005:** Cada compra gera uma parcela por mês consecutivo, começando no mês da primeira parcela. Se cadastrada pela parcela k no mês M, o primeiro mês é M menos (k−1) meses.
@@ -139,9 +141,9 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 
   CA-006                  Compra antiga: parcela 6/10 em novembro de 2026             Primeira parcela em junho de 2026 e última em março de 2027; data original pode ficar vazia.
 
-  CA-007                  Cartão fecha dia 25 e vence dia 5; cobrança em 24/11/2026   Vencimento previsto em 05/12/2026.
+  CA-007                  Vence dia 10 e fecha 7 dias antes; compra em 20/11 ou 01/12/2026   Sugerir dezembro/2026; o usuário confirma ou ajusta o mês de pagamento previsto.
 
-  CA-008                  Mesmo cartão; cobrança em 25/11/2026                        Vencimento previsto em 05/01/2027.
+  CA-008                  Mesmo cartão; compra em 03/12 ou 05/12/2026   Sugerir janeiro/2027; o usuário confirma ou ajusta o mês de pagamento previsto.
 
   CA-009                  Cobrança mensal no dia 31                                   Fevereiro de 2027 usa dia 28; março volta ao dia 31.
 
@@ -190,7 +192,7 @@ Não há roadmap funcional futuro aprovado. O objetivo é resolver o problema at
 
 As decisões de borda aprovadas durante a arquitetura complementam os requisitos anteriores:
 
-- **RN-021:** Alterações de calendário têm vigência atual ou futura, nunca retroativa. Fechamento e vencimento nominais não podem ser iguais. Para parcelas existentes, preservar o mês de referência e atualizar o dia dos vencimentos futuros conforme a vigência. Para assinaturas, utilizar o calendário vigente na data da cobrança, preservando cobranças anteriores.
+- **RN-021:** Alterações de calendário têm vigência atual ou futura, nunca retroativa. A antecedência do fechamento é um número inteiro positivo de dias corridos. Para parcelas existentes, preservar o mês de referência e atualizar o dia dos vencimentos futuros conforme a vigência. Para assinaturas, utilizar o calendário vigente na data da cobrança, preservando cobranças anteriores.
 - **RN-022:** Derivar o dia nominal da primeira cobrança da assinatura; nas anuais, também o mês. Aplicar RN-003 em meses curtos e anos não bissextos.
 - **RN-023:** Na comparação percentual, se anterior = 0 e atual > 0, mostrar um traço; se ambos = 0, mostrar 0%.
 - **RN-024:** Categorias desativadas impedem novos vínculos, preservando os existentes e consultas históricas.
@@ -203,7 +205,7 @@ As decisões de borda aprovadas durante a arquitetura complementam os requisitos
 
 | ID | Cenário | Resultado esperado |
 |---|---|---|
-| CA-027 | Calendário com vigência passada ou dias nominais iguais | Rejeitar. |
+| CA-027 | Calendário com vigência passada ou antecedência de fechamento zero, negativa ou fracionária | Rejeitar. |
 | CA-028 | Mudança de vencimento de 10 para 20 com vigência em 01/02/2027 | Janeiro permanece dia 10; parcelas de fevereiro em diante vencem dia 20, mantendo os meses. |
 | CA-029 | Assinatura anual iniciada em 29/02 | Renovação em fevereiro, dia 28 em ano não bissexto e 29 em ano bissexto. |
 | CA-030 | Comparação com anterior zero | Traço se atual positivo; 0% se ambos zero. |
@@ -214,7 +216,7 @@ As decisões de borda aprovadas durante a arquitetura complementam os requisitos
 
 ### Pontos residuais de implementação
 
-A regra de transição aprovada não especifica todos os casos intramês (por exemplo, vencimento antigo posterior à vigência e novo dia anterior à vigência, ou fechamento e vencimento ajustados ao mesmo dia em fevereiro). Não alterar histórico, duplicar ou omitir compromissos silenciosamente. Documentar exemplos e solicitar decisão do proprietário antes de implementar comportamento ambíguo. A edição de compra antiga sem data original também exige preservar a referência manual quando não houver dados suficientes para sugerir novo mês. Não inventar data original.
+No mês da vigência, preservar o vencimento anterior quando ele ou o novo vencimento cair antes da data de vigência. Por exemplo, mudar do dia 20 para o dia 10 em 15/05 mantém 20/05 e aplica 10/06. No cadastro do cartão, indicar desde quando o calendário é conhecido. Antes dessa data, usar o mês confirmado quando houver e sinalizar que falta histórico para determinar o dia exato. Recusar alterações com a mesma data de vigência e preservar as demais já agendadas. Usar o fuso America/Recife como referência da data e do mês atuais. A edição de compra antiga sem data original também exige preservar a referência manual quando não houver dados suficientes para sugerir novo mês. Não inventar data original.
 
 ## 11. Documentos relacionados
 

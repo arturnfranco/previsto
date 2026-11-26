@@ -12,6 +12,8 @@ import { client } from '../lib/supabase/client';
 import { useAccess } from '../features/auth/useAccess';
 import { Login } from '../features/auth/Login';
 import { ThemePicker, useTheme } from '../features/settings/Theme';
+import { CategorySettings } from '../features/categories/CategorySettings';
+import { CardsPage } from '../features/cards/CardsPage';
 const pages = [
   ['/dashboard', 'Dashboard'],
   ['/parceladas', 'Parceladas'],
@@ -80,7 +82,13 @@ function Navigation({ cache }: { cache: QueryClient }) {
               element={
                 <>
                   <h1>{name}</h1>
-                  {path === '/configuracoes' && <ThemePicker {...theme} />}
+                  {path === '/cartoes' && <CardsPage />}
+                  {path === '/configuracoes' && (
+                    <>
+                      <ThemePicker {...theme} />
+                      <CategorySettings />
+                    </>
+                  )}
                 </>
               }
             />

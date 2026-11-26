@@ -22,6 +22,7 @@ jobs:
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm db:start > /dev/null
+      - run: pnpm test:db
       - run: pnpm test:e2e
       - if: always()
         run: pnpm db:stop

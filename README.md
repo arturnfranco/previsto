@@ -11,7 +11,7 @@ O Previsto é destinado inicialmente a um único usuário, com uso prioritário 
 - **Dashboard:** indicadores mensais, projeção de 12 meses, distribuição por categoria e cartão, comparação mensal e compromissos que terminam no mês.
 - **Parceladas:** cadastro e acompanhamento de compras, inclusive antigas, com cronograma e saldo restante.
 - **Assinaturas:** recorrências mensais e anuais, alterações de valor e cartão com vigência e cancelamento.
-- **Cartões:** gerenciamento de múltiplos cartões e histórico de fechamento e vencimento.
+- **Cartões:** gerenciamento de múltiplos cartões e histórico do dia de vencimento e da antecedência do fechamento.
 - **Configurações:** categorias compartilhadas e preferências de tema.
 
 Acesso privado por e-mail e senha, sem cadastro público. Consulte o [PRD](docs/PRD.md) para o escopo completo e as regras de negócio.
@@ -60,7 +60,9 @@ Não utilizar credenciais ou dados reais de produção no desenvolvimento. Nunca
 | `pnpm check`                               | Verificações estáticas, testes unitários e de componentes e build |
 | `pnpm db:start` / `pnpm db:stop`           | Iniciar e parar o Supabase local                                  |
 
-Com o Supabase local ativo, instale o navegador com `pnpm exec playwright install chromium` e rode `pnpm test:e2e`. A suíte cria e remove sua própria conta fictícia pela API administrativa local. O servidor de teste recebe apenas a URL e a chave pública. O CI executa `pnpm check` e a suíte E2E em Chromium. `test:db`, `db:reset` e `db:types` acompanham as primeiras migrations.
+Em um Supabase local já iniciado, aplique as migrations pendentes com `pnpm exec supabase migration up --local`. O catálogo inicial é preparado para contas existentes pela migration e para novas contas no momento da criação.
+
+Com o Supabase local ativo, instale o navegador com `pnpm exec playwright install chromium` e rode `pnpm test:e2e`. A suíte cria e remove sua própria conta fictícia pela API administrativa local. O servidor de teste recebe apenas a URL e a chave pública. O CI executa `pnpm check`, `pnpm test:db` e a suíte E2E em Chromium. Para regenerar os tipos, use `pnpm db:types > src/types/database.ts` e formate o arquivo com Prettier. Aplique migrations pendentes antes de gerar os tipos.
 
 ## Estrutura planejada
 

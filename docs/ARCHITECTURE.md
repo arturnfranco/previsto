@@ -87,7 +87,7 @@ Modelo lógico inicial; nomes e campos técnicos abaixo são decisões de implem
 | Tabela | Campos essenciais |
 |---|---|
 | `cards` | id, user_id, name, institution, color, active |
-| `card_calendars` | id, user_id, card_id, closing_day, due_day, effective_from |
+| `card_calendars` | id, user_id, card_id, closing_lead_days, due_day, effective_from |
 | `categories` | id, user_id, name, active |
 | `purchases` | id, user_id, card_id, category_id, description, total_amount_cents, installment_count, purchase_date (nullable na modalidade antiga), first_invoice_month, notes |
 | `subscriptions` | id, user_id, category_id, name, recurrence, start_date, end_date (nullable), notes |
@@ -105,8 +105,8 @@ erDiagram
 
 - `first_invoice_month` representa o primeiro dia do mês de referência confirmado; a modalidade de entrada não precisa ser persistida se os dados normalizados forem suficientes. Valor individual informado é convertido em total exato.
 - Dia nominal e mês anual da assinatura são derivados de `start_date`; não duplicar esses campos como fontes independentes.
-- Calendários e versões: unicidade por entidade e data de vigência; versão aplicável é a mais recente cuja vigência não excede a data de referência. Definir versão inicial que cubra os registros históricos cadastrados; não inventar calendário anterior desconhecido.
-- Restrições de domínio: valores positivos e limites do PRD, parcelas 2–120, dias 1–31, fechamento e vencimento nominais distintos, periodicidade mensal/anual, categoria obrigatória, limites de texto.
+- Calendários e versões: unicidade por entidade e data de vigência; versão aplicável é a mais recente cuja vigência não excede a data de referência. Na versão inicial, registrar a data informada pelo usuário a partir da qual o calendário é conhecido. Recusar vigência duplicada. Inserir novas vigências sem substituir as que já estão agendadas.
+- Restrições de domínio: valores positivos e limites do PRD, parcelas 2–120, dia de vencimento de 1 a 31, antecedência de fechamento em dias corridos inteiros positivos, periodicidade mensal/anual, categoria obrigatória, limites de texto.
 - Chaves estrangeiras devem impedir referências entre proprietários (por exemplo, FKs compostas com `user_id`). Índices em FKs, proprietário e vigências. Restringir exclusão de cartões e categorias vinculados, inclusive cartões em versões históricas. Exclusão confirmada de assinatura pode remover versões dependentes; exclusão de compra remove suas ocorrências derivadas.
 - Criar entidade e versão inicial atomicamente; alterações envolvendo múltiplos registros devem ser transacionais, usando função SQL/RPC quando necessário. Validar novos vínculos ativos também no banco; preservar vínculos antigos ao editar outros campos. Não confiar exclusivamente em Zod.
 - Categorias iniciais do PRD devem ser provisionadas de forma idempotente para a conta, sem dados financeiros fictícios. Seeds de teste apenas no ambiente local.
@@ -119,15 +119,15 @@ Calcular sob demanda no domínio TypeScript a partir dos registros e históricos
 
 Usar inteiros em centavos em todas as operações; validar limites e inteiros seguros. Converter entrada decimal sem depender de multiplicação de ponto flutuante imprecisa. Formatar BRL apenas na apresentação. Para total T e N parcelas, distribuir resto nas primeiras parcelas. Exemplo: 10000/3 → 3334, 3333, 3333. Rejeitar parcela zero e total calculado acima do limite.
 
-Representar datas civis sem conversão UTC que altere o dia. Centralizar relógio/data atual e permitir injeção nos testes. Ajustar dias inexistentes ao último dia válido, preservando o nominal. Não ajustar feriados. O fuso de referência da data atual deve ser confirmado se houver divergência entre dispositivos.
+Representar datas civis sem conversão UTC que altere o dia. Centralizar relógio/data atual e permitir injeção nos testes. Ajustar dias inexistentes ao último dia válido, preservando o nominal. Não ajustar feriados. Usar America/Recife para determinar a data e o mês atuais no frontend e na validação de vigências pelo banco.
 
 ### 6.2 Faturas e parcelas
 
-Para sugestão inicial, identificar o primeiro fechamento estritamente posterior à data da cobrança, considerando o dia ajustado do mês. Associar o vencimento ao ciclo: normalmente no mesmo mês se dia nominal de vencimento posterior ao fechamento, ou mês seguinte caso contrário. Exemplo: fecha 25, vence 5; compra em 24/11 vence 05/12; compra em 25/11 vence 05/01. Casos de coincidência após ajuste de mês curto exigem validação conforme seção 12.
+Para cada mês, calcular o vencimento pelo dia nominal do cartão e ajustar ao último dia válido, quando necessário. Subtrair a antecedência em dias corridos para obter a data de fechamento. Para a sugestão inicial, usar a primeira fatura cujo fechamento seja estritamente posterior à data da compra. Por exemplo, vencimento no dia 10 e fechamento 7 dias antes fazem a fatura de dezembro fechar em 03/12. Compras de 20/11 e 01/12 entram em dezembro. Compras de 03/12 ou 05/12 entram em janeiro.
 
-O mês inicial confirmado é a referência das parcelas consecutivas. Cadastro pela parcela k no mês M infere M − (k−1) meses. Edição explícita recalcula o cronograma completo; mudança de data/cartão sugere novamente o mês inicial quando houver dados suficientes.
+O mês de pagamento previsto escolhido ou confirmado pelo usuário é a referência das parcelas consecutivas. Cadastro pela parcela k no mês M infere M − (k−1) meses. Edição explícita recalcula o cronograma completo; mudança de data/cartão sugere novamente o mês inicial quando houver dados suficientes.
 
-Alterações de calendário têm vigência atual ou futura. Preservar meses das parcelas existentes e vencimentos históricos; aplicar novo dia aos futuros. Não reatribuir parcelas a outros meses por alteração do fechamento. Avaliar a necessidade de persistir âncoras ou ocorrências históricas se o cálculo versionado não for suficiente. Transições intramês ambíguas não devem ser resolvidas arbitrariamente.
+Alterações de calendário têm vigência atual ou futura. Preservar meses das parcelas existentes e vencimentos históricos; aplicar novo dia aos futuros. Não reatribuir parcelas a outros meses por alteração do fechamento. Avaliar a necessidade de persistir âncoras ou ocorrências históricas se o cálculo versionado não for suficiente. No mês da vigência, manter o vencimento anterior se ele ou o novo dia ajustado cair antes da vigência. Sinalizar a ausência de histórico quando o dia não puder ser calculado.
 
 ### 6.3 Assinaturas
 
@@ -186,4 +186,4 @@ Sem percentual arbitrário de cobertura global. Priorizar regras financeiras e s
 
 ## 12. Pendências e limites da especificação
 
-As decisões principais estão aprovadas; não há infraestrutura provisionada ou código validado por este documento. Antes de implementar regras afetadas, esclarecer transições intramês em que o novo vencimento cair antes da vigência, coincidência de dias ajustados em fevereiro, calendário inicial para compras históricas e conflitos entre alterações futuras já agendadas. Preservar histórico e não inventar regras. Confirmar fuso de referência quando necessário. O modelo lógico e os mecanismos técnicos detalhados são propostas derivadas das decisões aprovadas, sujeitos à revisão deste documento. Definir armazenamento e execução dos backups na configuração, verificar planos e ambiente local. Mudanças de comportamento devem atualizar o PRD mediante aprovação; mudanças arquiteturais relevantes devem atualizar este documento.
+As decisões principais estão aprovadas; não há infraestrutura provisionada ou código validado por este documento. As regras de transição, início do histórico, vigências duplicadas e fuso foram aprovadas no M3 e constam nas seções 5 e 6. O modelo lógico e os mecanismos técnicos detalhados são propostas derivadas das decisões aprovadas, sujeitos à revisão deste documento. Definir armazenamento e execução dos backups na configuração, verificar planos e ambiente local. Mudanças de comportamento devem atualizar o PRD mediante aprovação; mudanças arquiteturais relevantes devem atualizar este documento.
