@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 concluído com validação local registrada abaixo. M2 a M8 aguardam autorização.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 e M2 concluídos com validação local registrada abaixo. M3 a M8 aguardam autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -55,11 +55,13 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Entrada:** M1. **Cobertura:** RF-001 a RF-003, RF-030, RNF-001 a RNF-004, CA-001, CA-002 e CA-025. As verificações com registros persistidos continuam em M3 e M7.
 
-- [ ] Configurar Auth local com cadastro público desabilitado, criar conta fictícia administrativamente e configurar o cliente com URL e chave pública. Implementar login, persistência/renovação da sessão e logout.
-- [ ] Proteger as cinco rotas antes de renderizar dados privados. Limpar cache financeiro ao sair e ao perder a sessão. Oferecer navegação lateral adaptada ao celular e temas claro, escuro e automático.
-- [ ] Cobrir sessão ausente, inválida e válida, recarga em rota interna, falha de login, logout e navegação responsiva. Verificar pelo serviço local que o cadastro público está desabilitado.
+- [x] Configurar Auth local com cadastro público desabilitado, criar conta fictícia administrativamente e configurar o cliente com URL e chave pública. Implementar login, persistência/renovação da sessão e logout.
+- [x] Proteger as cinco rotas antes de renderizar dados privados. Limpar cache financeiro ao sair e ao perder a sessão. Oferecer navegação lateral adaptada ao celular e temas claro, escuro e automático.
+- [x] Cobrir sessão ausente, inválida e válida, recarga em rota interna, falha de login, logout e navegação responsiva. Verificar pelo serviço local que o cadastro público está desabilitado.
 
 **Saída verificável.** Playwright confirma que a rota privada exige login, a sessão válida sobrevive à recarga e sair encerra o acesso local. Testing Library cobre estados de autenticação e alternância de tema. A autorização das tabelas é demonstrada a partir de M3.
+
+**Validação local.** `pnpm check` e `pnpm test:e2e` com Chromium, Supabase local e conta fictícia temporária. Cobertos login, recarga direta, proteção dos módulos, logout, navegação desktop/celular e temas. O workflow inclui E2E e aguarda execução no GitHub. A sincronização de registros e a RLS serão verificadas quando existirem tabelas de produto.
 
 ### M3 · Cartões, calendários e categorias
 
@@ -142,7 +144,7 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 | --------- | ------------------------- | ------------------------------------------------------------------------------------ |
 | Aprovado  | Planejamento              | Aprovação do proprietário registrada na conversa.                                    |
 | Concluído | M1 · Ambiente local       | Evidências locais registradas no marco acima. CI remoto e inspeção visual pendentes. |
-| Pendente  | M2 · Sessão e navegação   | —                                                                                    |
+| Concluído | M2 · Sessão e navegação   | Testes de componente e Playwright locais.                                            |
 | Pendente  | M3 · Cartões e categorias | —                                                                                    |
 | Pendente  | M4 · Compras              | —                                                                                    |
 | Pendente  | M5 · Assinaturas          | —                                                                                    |

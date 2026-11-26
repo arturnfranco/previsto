@@ -2,7 +2,7 @@
 
 Aplicação web privada para acompanhar compras parceladas e assinaturas de cartão de crédito, centralizar compromissos financeiros e prever despesas futuras sem depender de planilhas.
 
-**Status:** M1 concluído com validação local — base React/TypeScript, ferramentas de qualidade e Supabase local configurados. Autenticação e módulos financeiros serão implementados nos próximos marcos.
+**Status:** M2 concluído com validação local de login, sessão, navegação privada e tema.
 
 O Previsto é destinado inicialmente a um único usuário, com uso prioritário no computador e acesso responsivo pelo celular. Os dados são cadastrados manualmente e sincronizados entre dispositivos. Os valores representam compromissos previstos, não pagamentos realizados nem a fatura integral do cartão.
 
@@ -42,10 +42,10 @@ A versão de Node está em `.nvmrc` e a do pnpm em `package.json`. O Supabase CL
 1. Clonar o repositório e acessar sua raiz.
 2. Instalar as dependências com `pnpm install --frozen-lockfile`.
 3. Iniciar o Supabase local com `pnpm db:start`. Na primeira execução, o Docker baixa as imagens. O projeto local se chama `previsto` e utiliza as portas 54320 a 54324. Conferir conflitos com outros projetos antes de iniciar.
-4. Copiar `.env.example` para `.env.local` e preencher apenas a URL local e a chave pública/publicável informadas pelo CLI. Essa configuração será consumida a partir do M2. Chaves administrativas ficam fora do frontend.
-5. Executar `pnpm dev` e acessar `http://127.0.0.1:5173`. No M1 a página mostra o estado de desenvolvimento.
+4. Copiar `.env.example` para `.env.local` e preencher apenas a URL local e a chave pública/publicável informadas pelo CLI. Chaves administrativas ficam fora do frontend.
+5. Executar `pnpm dev` e acessar `http://127.0.0.1:5173`. O login exige uma conta local. Para uso manual, abra o Studio local em `http://127.0.0.1:54323`, acesse Authentication → Users → Add user e crie um usuário fictício com e-mail confirmado e senha.
 6. Executar `pnpm check` para lint, formatação, tipos, teste de componente e build. Para conferir o build, usar `pnpm preview` e acessar `http://127.0.0.1:4173`.
-7. Parar o backend local com `pnpm db:stop`, que preserva seus dados. O cadastro público está desabilitado. A conta fictícia administrativa e os testes de login serão preparados no M2.
+7. Parar o backend local com `pnpm db:stop`, que preserva seus dados. O cadastro público está desabilitado.
 
 Não utilizar credenciais ou dados reais de produção no desenvolvimento. Nunca versionar segredos.
 
@@ -60,7 +60,7 @@ Não utilizar credenciais ou dados reais de produção no desenvolvimento. Nunca
 | `pnpm check`                               | Verificações estáticas, testes unitários e de componentes e build |
 | `pnpm db:start` / `pnpm db:stop`           | Iniciar e parar o Supabase local                                  |
 
-Os scripts `test:e2e`, `test:db`, `db:reset` e `db:types` serão acrescentados com os primeiros cenários e migrations nos marcos seguintes. O CI atual executa `pnpm check` com instalação congelada. Banco e E2E entrarão quando seus cenários existirem.
+Com o Supabase local ativo, instale o navegador com `pnpm exec playwright install chromium` e rode `pnpm test:e2e`. A suíte cria e remove sua própria conta fictícia pela API administrativa local. O servidor de teste recebe apenas a URL e a chave pública. O CI executa `pnpm check` e a suíte E2E em Chromium. `test:db`, `db:reset` e `db:types` acompanham as primeiras migrations.
 
 ## Estrutura planejada
 
