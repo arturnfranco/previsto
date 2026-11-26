@@ -1,0 +1,143 @@
+# Plano de implementação do Previsto
+
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Os oito marcos de implementação aguardam autorização. O repositório contém documentação e os comandos de desenvolvimento descritos no README ainda são previstos.
+
+**Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
+
+## Parecer técnico
+
+A arquitetura é viável para o MVP de uma conta com entrada manual. O PostgreSQL guarda compromissos e versões, a sessão identifica o proprietário e a RLS controla o acesso. O domínio TypeScript pode calcular parcelas finitas e gerar recorrências apenas para os vencimentos consultados. Isso permite que gráfico, tabela e indicadores usem as mesmas ocorrências. O tema pode ficar no dispositivo. Os dados financeiros persistem no banco.
+
+A principal condição de viabilidade é conseguir reproduzir um vencimento antigo a partir das informações disponíveis. Uma compra cadastrada pela parcela 6/10 determina o primeiro **mês**, mas não informa qual era o **dia** de vencimento naquele mês. Outro caso é uma mudança de calendário no meio do ciclo. As decisões abaixo precisam produzir resultados verificáveis para ambos. Se o histórico versionado se mostrar insuficiente em um caso aprovado, apresentar esse caso, o dado mínimo a preservar e o impacto da migration antes de propor persistência adicional.
+
+Os documentos concordam sobre escopo, stack, privacidade, cálculo sob demanda e operação. O README descreve a estrutura futura e distingue o preview local da publicação remota. O fluxo com branches e PRs da arquitetura é compatível com o usuário gerenciar Git. O PRD v1.1 e a arquitetura concordam sobre as regras financeiras consolidadas na seção 10 do PRD. As pendências de calendário se concentram nos casos residuais descritos abaixo. Compatibilidade das versões de ferramentas, resultados dos testes e restauração de backup dependem de execução posterior.
+
+## Decisões em aberto
+
+Os identificadores do diagnóstico inicial foram preservados. D01 foi encerrada pela confirmação da versão. D06, D07, D08, D10 e D11 foram resolvidas pelo PRD v1.1 e seus resultados estão nos critérios dos marcos. Para as questões abaixo, registrar a decisão e um exemplo quando a tarefa correspondente for autorizada. Elas não bloqueiam a preparação do ambiente local.
+
+| ID | Evidência e questão a resolver | Quando é necessária |
+| --- | --- | --- |
+| D02 | RN-021 e CA-027 rejeitam dias **nominais** iguais. Falta definir o ciclo quando dois dias nominais válidos coincidem **após o ajuste**, como fechamento 30 e vencimento 31 em fevereiro. | M3, antes de implementar esse caso no cálculo de fatura. |
+| D03 | RN-021 e CA-028 definem a vigência atual ou futura e a preservação do mês das parcelas. Falta decidir transições dentro do mês, como vencimento antigo dia 20 e novo dia 10 com vigência no dia 15. Documentar os vencimentos esperados para preservar o histórico e evitar lacunas ou duplicações. | M3, antes de implementar a transição ambígua. |
+| D04 | Arquitetura §§5 e 12 exige cobertura histórica e veda inventar calendário. Definir como obter o calendário inicial para compromissos anteriores ao cadastro do cartão, inclusive compra antiga sem data original. Especificar o que o usuário informa quando falta histórico. | M3 para criação do cartão, M4 e M5 para entradas antigas. |
+| D05 | Arquitetura §5 prevê unicidade por entidade e vigência. Definir se uma alteração já agendada para a mesma data pode ser substituída ou deve ser recusada, e o efeito de inserir uma vigência antes de outra futura. Considerar calendário e versões de assinatura. | M3 para cartões e M5 para assinaturas. |
+| D09 | RN-026 fixa status e progresso pelo **mês atual**, inclusive durante todo o mês da última parcela. Resta confirmar o fuso de referência se dois dispositivos divergirem sobre o dia ou o mês atual, conforme arquitetura §§6.1 e 12. | Ao definir “hoje” para vigências em M3 e para as listagens em M4–M5. |
+| D12 | RNF-007 e arquitetura §9 fixam backup externo semanal e retenção dos últimos 12 backups bem-sucedidos. Definir armazenamento, executor, gestão das credenciais e recuperação de Auth. Verificar os limites dos planos no provisionamento. | M8, antes de provisionar ou confiar dados reais ao serviço. |
+
+Os seis conjuntos de dados da arquitetura §5 são o modelo lógico **proposto**. Revisar os campos, relacionamentos e restrições do trecho correspondente antes da primeira migration de cada funcionalidade. A aprovação de um marco técnico não resolve por si só as decisões de produto.
+
+## Estratégia e sequência
+
+Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cadastro com persistência, regra de domínio, interface e testes. A sequência proposta é M1 → M2 → M3 → (M4, M5) → M6 → M7 → M8. Compras e assinaturas dependem dos mesmos cartões e categorias. Implementar a conversão de valores em centavos no primeiro desses dois marcos autorizado e reutilizá-la no segundo. O dashboard depende dos dois para conferir previsões com dados de ambas as origens. Reservar as operações de produção para M8. Ao encerrar cada marco, revisar o diff, registrar os resultados dos testes e aguardar autorização para avançar.
+
+### M1 · Ambiente local e verificações básicas
+
+**Entrada:** autorização para o bootstrap. **Referências:** arquitetura §§2–4, 8, 10–11 e README, desenvolvimento local.
+
+- [ ] Conferir Node, pnpm, Supabase CLI e runtime de containers no ambiente local. Selecionar versões compatíveis, fixar Node e pnpm e versionar o lockfile. Configurar React, Vite, TypeScript estrito e as ferramentas aprovadas conforme o uso.
+- [ ] Preparar comandos de desenvolvimento, qualidade, testes unitários/componentes e build, configuração local do Supabase, arquivos ignorados e `.env.example` com placeholders. Introduzir os comandos de banco e E2E junto aos primeiros cenários executáveis.
+- [ ] Preparar CI com instalação por lockfile congelado e verificações disponíveis. Documentar no README futuro apenas procedimentos verificados e registrar os comandos ainda pendentes.
+
+**Saída verificável.** A partir da configuração documentada, iniciar o frontend e o Supabase local, executar `pnpm check` e abrir o build com `pnpm preview`. Conferir que configuração privada fica fora do repositório e que o CI usa ambiente isolado. Registrar separadamente execução local e execução efetiva no GitHub.
+
+### M2 · Sessão, navegação privada e tema
+
+**Entrada:** M1. **Cobertura:** RF-001 a RF-003, RF-030, RNF-001 a RNF-004, CA-001, CA-002 e CA-025. As verificações com registros persistidos continuam em M3 e M7.
+
+- [ ] Configurar Auth local com cadastro público desabilitado, criar conta fictícia administrativamente e configurar o cliente com URL e chave pública. Implementar login, persistência/renovação da sessão e logout.
+- [ ] Proteger as cinco rotas antes de renderizar dados privados. Limpar cache financeiro ao sair e ao perder a sessão. Oferecer navegação lateral adaptada ao celular e temas claro, escuro e automático.
+- [ ] Cobrir sessão ausente, inválida e válida, recarga em rota interna, falha de login, logout e navegação responsiva. Verificar pelo serviço local que o cadastro público está desabilitado.
+
+**Saída verificável.** Playwright confirma que a rota privada exige login, a sessão válida sobrevive à recarga e sair encerra o acesso local. Testing Library cobre estados de autenticação e alternância de tema. A autorização das tabelas é demonstrada a partir de M3.
+
+### M3 · Cartões, calendários e categorias
+
+**Entrada:** M2 e decisões D02 a D05 e D09 nas tarefas afetadas. **Cobertura:** RF-004 a RF-007, RF-028, RF-031, RN-001 a RN-003, RN-006, RN-007, RN-017, RN-018, RN-020, RN-021, RN-024, RN-025, CA-003, CA-007 a CA-010, CA-018, CA-019, CA-026 a CA-028 e CA-031. M4 e M5 completam os cenários que exigem vínculos reais.
+
+- [ ] Criar migrations de cartões, calendários e categorias. Usar datas civis, FKs com proprietário, unicidade de vigência, índices e políticas RLS de leitura e escrita com verificação do proprietário. Criar cartão e calendário inicial na mesma transação. Versionar tipos gerados.
+- [ ] Implementar em domínio puro o ajuste do dia nominal, seleção da vigência e associação entre fechamento e vencimento. Rejeitar alterações retroativas e dias nominais iguais tanto no formulário como no banco. Testar os dois lados do fechamento e a alteração de calendário com vigência no primeiro dia do mês (CA-028).
+- [ ] Entregar cadastro, listagem, pesquisa, filtros e ordenação de cartões, edição com vigência, desativação e exclusão confirmada. Distinguir o calendário próprio do cartão dos compromissos que impedem sua exclusão. Em Configurações, permitir criar, editar e desativar categorias e excluir as sem vínculos mediante confirmação. Reutilizar o cadastro de categoria nos formulários posteriores.
+- [ ] Provisionar uma vez as 11 categorias aprovadas no PRD §4.6 por proprietário, inclusive em nova execução do setup, preservando personalizações. Bloquear novos vínculos a categorias desativadas, preservando vínculos existentes, edições de outros campos e consultas históricas. Oferecer orientações de primeiro acesso, sem cartões ou compromissos fictícios.
+
+**Saída verificável.** Novembro de 2026, cartão fecha 25 e vence 5: cobranças de 24 e 25 resultam em 05/12/2026 e 05/01/2027. Na mudança de vencimento do dia 10 para o dia 20 com vigência em 01/02/2027, janeiro mantém o dia 10 e as parcelas a partir de fevereiro passam ao dia 20, cada uma no seu mês. Testes de banco verificam isolamento, transação inicial e integridade. Duas sessões locais da mesma conta consultam o mesmo cartão persistido.
+
+### M4 · Compras parceladas
+
+**Entrada:** M3 e decisões D04 e D09 quando aplicáveis. **Cobertura:** RF-008 a RF-015, RF-029, RN-001 a RN-007, RN-017 a RN-019, RN-021, RN-024 a RN-027, CA-004 a CA-013, CA-018 a CA-020, CA-026, CA-028 e CA-031 a CA-034.
+
+- [ ] Implementar por TDD conversão em centavos, total por parcela individual, distribuição exata do resto, validação do total positivo até R$ 999.999,99 por compromisso (inclusive quando calculado por multiplicação), de 2 a 120 parcelas e de pelo menos um centavo por parcela. Testar a inferência do primeiro mês pela parcela de referência. Validar a referência entre a primeira e a última parcela.
+- [ ] Criar migration de compras com mês inicial confirmado, data original opcional na modalidade antiga, categoria obrigatória e referências do mesmo proprietário. Validar no banco vínculos ativos novos e restrições de exclusão. Regenerar tipos.
+- [ ] Entregar os dois modos de cadastro, sugestão ajustável, categoria criada no formulário, exclusão confirmada e edição com recálculo integral. Ao alterar data ou cartão, sugerir novamente o primeiro mês e aceitar confirmação ou ajuste. Para compra antiga sem data original, manter a referência manual quando faltarem dados para uma sugestão. Listar compras futuras, em andamento e concluídas, com pesquisa, filtros, ordenação, vencimentos, progresso e saldo.
+
+**Saída verificável.** R$ 100 em três resulta em R$ 33,34, R$ 33,33 e R$ 33,33. Seis parcelas de R$ 200 somam R$ 1.200. A parcela 6/10 em novembro/2026 produz junho/2026 a março/2027, inclusive sem data de compra. Com relógio fixo, nessa compra o status é futura em maio/2026, em andamento de junho/2026 a março/2027 inclusive e concluída em abril/2027. Em novembro/2026 o progresso indica seis parcelas previstas. Verificar recálculo histórico ao editar, conservação ao concluir, remoção ao excluir e conservação dos meses confirmados ao mudar o calendário. Revalidar o efeito nos indicadores em M6.
+
+### M5 · Assinaturas e versões
+
+**Entrada:** M3 e D04, D05 e D09 nas tarefas afetadas. **Cobertura:** RF-016 a RF-021, RF-029, RN-001 a RN-003, RN-007 a RN-011, RN-017 a RN-019, RN-021, RN-022, RN-024, RN-025, CA-009, CA-010, CA-014 a CA-020, CA-026, CA-029, CA-031 e CA-032.
+
+- [ ] Criar migrations e tipos de assinaturas e versões. Salvar assinatura e primeira versão atomicamente. Impedir referências cruzadas e exclusão de cartão usado apenas em versão histórica. Validar vigências e vínculos ativos na gravação.
+- [ ] Testar e implementar geração mensal/anual limitada à consulta. Derivar o dia nominal da primeira cobrança e, na periodicidade anual, também o mês. Aplicar valor e cartão vigentes na cobrança e, depois, o calendário desse cartão. Usar a data de encerramento como primeiro dia sem nova cobrança.
+- [ ] Entregar cadastro com criação de categoria, alteração de valor/cartão atual ou futura, cancelamento retroativo, atual ou futuro e exclusão confirmada. Listar ativas e encerradas com pesquisa, filtros e ordenação. Nova contratação cria outro registro.
+
+**Saída verificável.** Uma anuidade de R$ 600 gera uma cobrança integral por ano. Uma assinatura iniciada em 29/02/2024 renova em 28/02/2025 e volta a 29/02/2028. A recorrência nominal em 31 usa 28/02/2027 e volta a 31/03/2027. Cobrança anterior ao cancelamento permanece mesmo com vencimento posterior. Exclusão remove também as versões. A consulta histórica mantém o cartão e o valor da cobrança original após troca de cartão.
+
+### M6 · Dashboard e projeções
+
+**Entrada:** M4 e M5. **Cobertura:** RF-022 a RF-027, RN-001, RN-012 a RN-016, RN-019, RN-023, RNF-004 e RNF-005, CA-011, CA-021 a CA-024 e CA-030.
+
+- [ ] Normalizar as ocorrências por vencimento, valor, origem, cartão e categoria. Incluir cobranças anteriores à janela que vencem dentro dela. Cobrir o mês anterior, o selecionado e os 11 seguintes. Calcular separadamente o saldo das parcelas de todos os meses posteriores ao selecionado.
+- [ ] Aplicar os filtros à ocorrência histórica antes de agregar. Usar os mesmos resultados para os cinco indicadores, barras empilhadas, tabela detalhada, listas, finalizações e distribuições por cartão e categoria. Invalidar as consultas afetadas após mutações.
+- [ ] Oferecer seleção de mês/ano com mês atual inicial e comparação por tipo e total usando os mesmos filtros no mês anterior. Apresentar BRL, datas brasileiras e linguagem de previsão em todos os módulos.
+
+**Saída verificável.** Para novembro/2026, a tabela e o gráfico terminam em outubro/2027 e uma parcela em novembro/2027 entra no saldo futuro. Últimas parcelas de R$ 180 e R$ 120 resultam em redução de R$ 300. A comparação de R$ 100 para R$ 120 dá +R$ 20 e +20%. Com base zero, exibir um traço quando o atual for positivo e 0% quando ambos forem zero. Repetir os testes com filtros combinados, troca de cartão e edição/exclusão que altere o histórico. Conferir totais com valores esperados calculados à mão.
+
+### M7 · Homologação integrada do MVP
+
+**Entrada:** M1 a M6. **Cobertura:** os cinco fluxos do PRD §7, CA-001 a CA-034 e RNF-001 a RNF-005.
+
+- [ ] Reunir evidências por CA: teste de domínio, banco, componente ou E2E, conforme o comportamento. Completar os cenários cuja comprovação começou em outro marco, incluindo CA-002 com dados, CA-010 com compromissos e CA-011 com dashboard.
+- [ ] Executar Playwright com Supabase local para primeiro acesso → cartão → primeiro compromisso, compra antiga, assinatura, projeções após mutação e logout. Usar duas sessões da mesma conta para sincronização e contas distintas para isolamento. Conferir atualização após nova consulta e ausência de dados do usuário anterior no cache.
+- [ ] Validar desktop e celular, navegação por teclado e foco nos modais, formulários e filtros, estados vazio/carregando/erro/sucesso, tema automático e ausência de páginas individuais de detalhe. Revisar instruções de setup e execução com dados fictícios.
+
+**Saída verificável.** `pnpm check`, `pnpm test:db` e `pnpm test:e2e` aprovados em ambiente isolado. CI executa instalação congelada, verificações, banco local e E2E sem segredos de produção. Registrar verificações manuais, falhas e correções; um cenário pendente permanece aberto.
+
+### M8 · Configuração manual, publicação e recuperação
+
+**Entrada:** M7 homologado, D12 resolvida e autorização específica do proprietário para ações de infraestrutura e produção. **Cobertura:** RNF-002, RNF-003, RNF-006, RNF-007 e arquitetura §§7–9. A responsabilidade por migrations remotas e publicação é do proprietário.
+
+- [ ] Confirmar disponibilidade, limites e condições dos serviços no provisionamento. Definir URL, projeto Supabase de produção, conta única administrativa, cadastro público desabilitado, URLs de autenticação e conexão HTTPS. Aplicar o catálogo inicial aprovado separadamente dos dados fictícios locais.
+- [ ] Configurar Vercel para produção a partir de `main`, fallback da SPA e previews remotos desabilitados. Disponibilizar ao frontend apenas URL e chave pública do Supabase. Conferir separação de ambientes e acesso às credenciais operacionais.
+- [ ] Documentar sequência de release. O proprietário confere o alvo, testa migrations localmente e aplica as de produção antes do merge/publicação dependente, preservando compatibilidade com o frontend em uso. Dividir mudanças incompatíveis em etapas e fazer backup antes das destrutivas. Planejar recuperação de banco separadamente da reversão do frontend.
+- [ ] Configurar backup externo semanal privado e criptografado. Definir cobertura de esquema, dados e recuperação de Auth, onde ficam as credenciais, como detectar falhas e como descartar cópias antigas. Reter os últimos 12 backups **bem-sucedidos**. Ensaiar restauração em ambiente isolado e registrar o resultado sem expor dados.
+- [ ] Após publicação autorizada, o proprietário verifica login, rota interna acessada diretamente e fluxos essenciais. Registrar no README o procedimento operacional efetivamente validado.
+
+**Saída verificável.** Produção acessível na URL aprovada, autenticação privada e navegação direta verificadas, primeiro backup bem-sucedido, política de retenção configurada e recuperação demonstrada em ambiente isolado. Distinguir política configurada de histórico de 12 execuções, que se forma com o uso.
+
+## Testes, riscos e evidências de conclusão
+
+| Onde verificar | Risco e evidência esperada |
+| --- | --- |
+| Vitest, domínio puro | Começar cada regra financeira pelos exemplos do PRD. Fixar relógio e datas civis. Exercitar resto em centavos, limites, fevereiro bissexto/comum, virada de ano, ajustes de vigência e ambos os lados do fechamento. Conferir soma das parcelas, invariância de meses confirmados e exclusão da cobrança exatamente na data de cancelamento. |
+| PostgreSQL e Supabase locais | Por migration, executar `pnpm test:db` e versionar tipos de `pnpm db:types`. Testar leitura e mutações com anônimo, proprietário e segundo usuário fictício, inclusive `WITH CHECK`, FKs compostas e permissões de RPC quando usada. Testar os limites da RN-025 no formulário e no banco nos marcos M3 a M5 conforme o campo: até 120 caracteres em nomes e descrições, 1.000 em observações e R$ 999.999,99 por compromisso. Verificar falha parcial da versão inicial, concorrência na mesma vigência e bloqueio de exclusão de vínculos ativos e históricos. |
+| Testing Library e Playwright | Testar entradas inválidas, confirmações, erro de gravação e atualização após sucesso. Verificar proteção de dados, pesquisa/filtros/ordenação, tema e sincronização com contextos independentes. Usar banco e fixtures locais isolados. |
+| Completude das consultas | Uma leitura truncada ou restrita às datas de cobrança visíveis pode subestimar saldo e histórico. Testar volume que atravesse um lote de leitura e vencimentos na borda da janela. Restringir geração de recorrências à janela necessária e conferir o saldo de compras além dela. |
+| Operação local e CI | Usar `pnpm db:start` e `pnpm db:stop` no ambiente local. Validar migrations desde banco vazio. Antes de `pnpm db:reset`, confirmar que o alvo é local e descartável e preservar dados do usuário. Rodar `pnpm check` por implementação, `pnpm test:db` em mudança SQL/integridade/RLS e `pnpm test:e2e` nos fluxos críticos afetados. |
+
+Em cada entrega, registrar aqui comandos executados, resultados e limitações. Revisar também arquivos novos, documentação operacional afetada e ausência de segredos. Os critérios transversais são os do AGENTS.md §6. Se uma verificação obrigatória estiver indisponível durante o bootstrap, registrar seu impacto antes de dar o marco como validado.
+
+## Acompanhamento
+
+| Estado | Marco | Evidência |
+| --- | --- | --- |
+| Revisado, aguardando aprovação | Planejamento | Diagnóstico revisto com o PRD v1.1. RN-021 a RN-027, RNF-007 e CA-027 a CA-034 incorporados aos marcos. |
+| Pendente | M1 · Ambiente local | — |
+| Pendente | M2 · Sessão e navegação | — |
+| Pendente | M3 · Cartões e categorias | — |
+| Pendente | M4 · Compras | — |
+| Pendente | M5 · Assinaturas | — |
+| Pendente | M6 · Dashboard | — |
+| Pendente | M7 · Homologação | — |
+| Pendente | M8 · Operação | — |
+
+As caixas em cada marco acompanham as tarefas. Ao concluir uma, marcar apenas o que foi efetivamente entregue. Atualizar o estado do marco e a referência à evidência após verificar seu critério de saída.

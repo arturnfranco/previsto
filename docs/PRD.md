@@ -1,6 +1,6 @@
 # Previsto --- Product Requirements Document (PRD)
 
-**Versão:** 1.0 --- proposta para aprovação\
+**Versão:** 1.1 --- consolidado após validação arquitetural\
 **Data:** 26/11/2026\
 **Escopo:** MVP de uso pessoal
 
@@ -41,12 +41,12 @@ Cinco módulos: Dashboard, Parceladas, Assinaturas, Cartões e Configurações. 
 -   **RF-011:** Permitir cadastro de compras antigas pelo número da parcela de referência e seu mês/ano de vencimento, inferindo o primeiro mês. Nesta modalidade a data original é opcional.
 -   **RF-012:** Editar compras e recalcular todo o cronograma, inclusive meses anteriores.
 -   **RF-013:** Excluir compras definitivamente mediante confirmação, inclusive compras canceladas ou estornadas.
--   **RF-014:** Preservar compras concluídas normalmente. Listar compras em andamento e concluídas, com pesquisa, filtros e ordenação.
+-   **RF-014:** Preservar compras concluídas normalmente. Listar compras futuras, em andamento e concluídas, com pesquisa, filtros e ordenação.
 -   **RF-015:** Apresentar na listagem informações suficientes para acompanhar valor, quantidade de parcelas, parcela de referência, vencimentos, progresso e saldo restante, sem tela individual.
 
 ### 4.4 Assinaturas
 
--   **RF-016:** Cadastrar assinatura com nome, valor por cobrança, cartão, periodicidade mensal ou anual, dia da cobrança, data de início, categoria obrigatória e observações opcionais.
+-   **RF-016:** Cadastrar assinatura com nome, valor por cobrança, cartão, periodicidade mensal ou anual, dia da cobrança derivado da data de início, data de início, categoria obrigatória e observações opcionais.
 -   **RF-017:** Projetar cobranças recorrentes por prazo indeterminado, até cancelamento manual.
 -   **RF-018:** Alterar valor e cartão com data de vigência atual ou futura, preservando versões anteriores.
 -   **RF-019:** Cancelar com data de encerramento retroativa, atual ou futura, preservando cobranças anteriores à data de encerramento.
@@ -69,7 +69,7 @@ Cinco módulos: Dashboard, Parceladas, Assinaturas, Cartões e Configurações. 
 -   **RF-030:** Disponibilizar temas claro, escuro e automático (preferência do sistema), com alteração manual.
 -   **RF-031:** Iniciar sem compromissos ou cartões fictícios, com orientações para os primeiros cadastros e categorias iniciais disponíveis.
 
-Categorias iniciais propostas para aprovação: Alimentação; Casa e decoração; Educação; Eletrônicos e tecnologia; Saúde e bem-estar; Vestuário e acessórios; Transporte; Viagens; Lazer e entretenimento; Serviços digitais e softwares; Outros.
+Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; Eletrônicos e tecnologia; Saúde e bem-estar; Vestuário e acessórios; Transporte; Viagens; Lazer e entretenimento; Serviços digitais e softwares; Outros.
 
 ## 5. Regras de negócio
 
@@ -188,16 +188,33 @@ Compras à vista; controle de pagamentos efetivos; antecipação de parcelas; co
 
 Não há roadmap funcional futuro aprovado. O objetivo é resolver o problema atual. A arquitetura deve evitar complexidade antecipada.
 
-Antes da implementação das regras afetadas, validar os seguintes detalhes ainda não explicitamente decididos:
+As decisões de borda aprovadas durante a arquitetura complementam os requisitos anteriores:
 
--   Convenção para vencimento quando o dia de vencimento é igual ao dia de fechamento; tratamento de calendários alterados que criem ciclos sobrepostos, lacunas ou vencimentos duplicados. Confirmar também se a vigência do calendário pode ser retroativa, respeitando a preservação dos vencimentos históricos.
--   Consistência entre dia nominal de cobrança e data da primeira cobrança de assinatura quando divergirem (incluindo 29 de fevereiro).
--   Apresentação da comparação percentual quando o mês anterior tem valor zero (não existe percentual finito quando o atual é positivo).
--   Se categorias desativadas devem impedir novos vínculos, mantendo os existentes (proposta: sim).
--   Limites de validação de valores, quantidade de parcelas e campos; definição precisa de status em andamento/concluído e referência de progresso nas listagens.
--   Se alterações de dados de uma compra devem preservar o mês inicial já confirmado ou permitir nova sugestão automática quando a data/cartão mudar.
+- **RN-021:** Alterações de calendário têm vigência atual ou futura, nunca retroativa. Fechamento e vencimento nominais não podem ser iguais. Para parcelas existentes, preservar o mês de referência e atualizar o dia dos vencimentos futuros conforme a vigência. Para assinaturas, utilizar o calendário vigente na data da cobrança, preservando cobranças anteriores.
+- **RN-022:** Derivar o dia nominal da primeira cobrança da assinatura; nas anuais, também o mês. Aplicar RN-003 em meses curtos e anos não bissextos.
+- **RN-023:** Na comparação percentual, se anterior = 0 e atual > 0, mostrar um traço; se ambos = 0, mostrar 0%.
+- **RN-024:** Categorias desativadas impedem novos vínculos, preservando os existentes e consultas históricas.
+- **RN-025:** Valores positivos até R$ 999.999,99 por compromisso; compras de 2 a 120 parcelas, nenhuma de valor zero. Nomes e descrições até 120 caracteres; observações até 1.000 caracteres.
+- **RN-026:** Status da compra pelo mês atual: futura antes da primeira parcela, em andamento da primeira à última inclusive, concluída após a última. Progresso representa parcelas previstas até o mês atual, não pagamentos.
+- **RN-027:** Ao editar data ou cartão da compra, sugerir novamente o primeiro mês, permitindo confirmação ou ajuste manual. Recalcular todo o cronograma após confirmação.
+- **RNF-007:** Backup externo semanal, retenção dos últimos 12 backups; armazenamento definido na configuração da infraestrutura.
 
-Esses pontos não autorizam o agente a inventar regras. Devem ser resolvidos com o proprietário antes da implementação correspondente. A lista inicial de categorias foi delegada ao autor do PRD e permanece sujeita à aprovação do documento.
+### Critérios adicionais de aceitação
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| CA-027 | Calendário com vigência passada ou dias nominais iguais | Rejeitar. |
+| CA-028 | Mudança de vencimento de 10 para 20 com vigência em 01/02/2027 | Janeiro permanece dia 10; parcelas de fevereiro em diante vencem dia 20, mantendo os meses. |
+| CA-029 | Assinatura anual iniciada em 29/02 | Renovação em fevereiro, dia 28 em ano não bissexto e 29 em ano bissexto. |
+| CA-030 | Comparação com anterior zero | Traço se atual positivo; 0% se ambos zero. |
+| CA-031 | Categoria desativada | Histórico preservado; novo vínculo rejeitado. |
+| CA-032 | Valores ou quantidades fora dos limites | Rejeitar, inclusive total calculado acima do limite ou parcela zero. |
+| CA-033 | Mês atual antes, durante ou após cronograma | Status futura, em andamento ou concluída, respectivamente. |
+| CA-034 | Alteração de data/cartão de compra | Nova sugestão de primeiro mês, confirmação ou ajuste, recálculo completo. |
+
+### Pontos residuais de implementação
+
+A regra de transição aprovada não especifica todos os casos intramês (por exemplo, vencimento antigo posterior à vigência e novo dia anterior à vigência, ou fechamento e vencimento ajustados ao mesmo dia em fevereiro). Não alterar histórico, duplicar ou omitir compromissos silenciosamente. Documentar exemplos e solicitar decisão do proprietário antes de implementar comportamento ambíguo. A edição de compra antiga sem data original também exige preservar a referência manual quando não houver dados suficientes para sugerir novo mês. Não inventar data original.
 
 ## 11. Documentos relacionados
 
