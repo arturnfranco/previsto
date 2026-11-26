@@ -2,7 +2,7 @@
 
 Aplicação web privada para acompanhar compras parceladas e assinaturas de cartão de crédito, centralizar compromissos financeiros e prever despesas futuras sem depender de planilhas.
 
-**Status:** M2 concluído com validação local de login, sessão, navegação privada e tema.
+**Status:** M4 concluído com validação local de cartões, categorias e compras parceladas.
 
 O Previsto é destinado inicialmente a um único usuário, com uso prioritário no computador e acesso responsivo pelo celular. Os dados são cadastrados manualmente e sincronizados entre dispositivos. Os valores representam compromissos previstos, não pagamentos realizados nem a fatura integral do cartão.
 
@@ -48,6 +48,10 @@ A versão de Node está em `.nvmrc` e a do pnpm em `package.json`. O Supabase CL
 7. Parar o backend local com `pnpm db:stop`, que preserva seus dados. O cadastro público está desabilitado.
 
 Não utilizar credenciais ou dados reais de produção no desenvolvimento. Nunca versionar segredos.
+
+## Registrar uma compra parcelada
+
+Em **Parceladas**, informe a data da compra e confirme o mês de pagamento previsto da primeira parcela. Para registrar uma compra antiga, também é possível informar o número e o mês de uma parcela conhecida. Abra o cronograma na listagem para ver os vencimentos previstos e identificar meses em que falta histórico do cartão.
 
 ## Comandos disponíveis
 

@@ -1,18 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client } from '../../lib/supabase/client';
-
-const categoryKey = ['categories'] as const;
-
-async function listCategories() {
-  if (!client) throw new Error('Supabase client is unavailable.');
-  const { data, error } = await client
-    .from('categories')
-    .select('id, name, active')
-    .order('name');
-  if (error) throw error;
-  return data;
-}
+import { categoryKey, createCategory, listCategories } from './categories';
 
 type Category = Awaited<ReturnType<typeof listCategories>>[number];
 type Change =
@@ -23,10 +12,7 @@ async function changeCategory(change: Change) {
   if (!client) throw new Error('Supabase client is unavailable.');
   const id = change.id;
   if (change.kind === 'save' && id === undefined) {
-    const { error } = await client
-      .from('categories')
-      .insert({ name: change.name });
-    if (error) throw error;
+    await createCategory(change.name);
     return;
   }
   if (id === undefined) throw new Error('Category ID is required.');

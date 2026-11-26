@@ -120,6 +120,61 @@ export type Database = {
         };
         Relationships: [];
       };
+      purchases: {
+        Row: {
+          card_id: string;
+          category_id: string;
+          description: string;
+          first_invoice_month: string;
+          id: string;
+          installment_count: number;
+          notes: string | null;
+          purchase_date: string | null;
+          total_amount_cents: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          card_id: string;
+          category_id: string;
+          description: string;
+          first_invoice_month: string;
+          id?: string;
+          installment_count: number;
+          notes?: string | null;
+          purchase_date?: string | null;
+          total_amount_cents: number;
+          user_id?: string;
+        };
+        Update: {
+          card_id?: string;
+          category_id?: string;
+          description?: string;
+          first_invoice_month?: string;
+          id?: string;
+          installment_count?: number;
+          notes?: string | null;
+          purchase_date?: string | null;
+          total_amount_cents?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'purchases_user_id_card_id_fkey';
+            columns: ['user_id', 'card_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['user_id', 'id'];
+          },
+          {
+            foreignKeyName: 'purchases_user_id_category_id_fkey';
+            columns: ['user_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

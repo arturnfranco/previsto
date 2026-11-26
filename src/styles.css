@@ -53,6 +53,7 @@ label {
 }
 input:not([type='radio']),
 select,
+textarea,
 button {
   border: 1px solid #879b90;
   border-radius: 0.45rem;

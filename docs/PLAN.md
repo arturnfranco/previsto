@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M3 concluídos com validação local registrada abaixo. M4 a M8 aguardam autorização.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M4 concluídos com validação local registrada abaixo. M5 a M8 aguardam autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -75,11 +75,13 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Entrada:** M3. **Cobertura:** RF-008 a RF-015, RF-029, RN-001 a RN-007, RN-017 a RN-019, RN-021, RN-024 a RN-027, CA-004 a CA-013, CA-018 a CA-020, CA-026, CA-028 e CA-031 a CA-034.
 
-- [ ] Implementar por TDD conversão em centavos, total por parcela individual, distribuição exata do resto, validação do total positivo até R$ 999.999,99 por compromisso (inclusive quando calculado por multiplicação), de 2 a 120 parcelas e de pelo menos um centavo por parcela. Testar a inferência do primeiro mês pela parcela de referência. Validar a referência entre a primeira e a última parcela.
-- [ ] Criar migration de compras com mês inicial confirmado, data original opcional na modalidade antiga, categoria obrigatória e referências do mesmo proprietário. Validar no banco vínculos ativos novos e restrições de exclusão. Regenerar tipos.
-- [ ] Entregar os dois modos de cadastro, indicação obrigatória do mês de pagamento previsto da primeira parcela para compras novas, sugestão ajustável, categoria criada no formulário, exclusão confirmada e edição com recálculo integral. Ao alterar data ou cartão, sugerir novamente o primeiro mês e aceitar confirmação ou ajuste. Para compra antiga sem data original, manter a referência manual quando faltarem dados para uma sugestão. Listar compras futuras, em andamento e concluídas, com pesquisa, filtros, ordenação, vencimentos, progresso e saldo.
+- [x] Implementar por TDD conversão em centavos, total por parcela individual, distribuição exata do resto, validação do total positivo até R$ 999.999,99 por compromisso (inclusive quando calculado por multiplicação), de 2 a 120 parcelas e de pelo menos um centavo por parcela. Testar a inferência do primeiro mês pela parcela de referência. Validar a referência entre a primeira e a última parcela.
+- [x] Criar migration de compras com mês inicial confirmado, data original opcional na modalidade antiga, categoria obrigatória e referências do mesmo proprietário. Validar no banco vínculos ativos novos e restrições de exclusão. Regenerar tipos.
+- [x] Entregar os dois modos de cadastro, indicação obrigatória do mês de pagamento previsto da primeira parcela para compras novas, sugestão ajustável, categoria criada no formulário, exclusão confirmada e edição com recálculo integral. Ao alterar data ou cartão, sugerir novamente o primeiro mês e aceitar confirmação ou ajuste. Para compra antiga sem data original, manter a referência manual quando faltarem dados para uma sugestão. Listar compras futuras, em andamento e concluídas, com pesquisa, filtros, ordenação, vencimentos, progresso e saldo.
 
 **Saída verificável.** R$ 100 em três resulta em R$ 33,34, R$ 33,33 e R$ 33,33. Seis parcelas de R$ 200 somam R$ 1.200. A parcela 6/10 em novembro/2026 produz junho/2026 a março/2027, inclusive sem data de compra. Com relógio fixo, nessa compra o status é futura em maio/2026, em andamento de junho/2026 a março/2027 inclusive e concluída em abril/2027. Em novembro/2026 o progresso indica seis parcelas previstas. Verificar recálculo histórico ao editar, conservação ao concluir, remoção ao excluir e conservação dos meses confirmados ao mudar o calendário. Revalidar o efeito nos indicadores em M6.
+
+**Validação local.** Migration aplicada ao Supabase local sem reset e tipos regenerados. Passaram `pnpm check` com 15 testes, `pnpm test:db` com 39 verificações e `pnpm test:e2e` com 8 cenários. A suíte de navegador cobre o mês manual preservado, o recálculo após edição, compra antiga com dia de vencimento desconhecido e confirmação de exclusão. Cartões e categorias vinculados a compras ficam protegidos no banco. A atualização dos indicadores será validada no M6. A execução no GitHub segue pendente.
 
 ### M5 · Assinaturas e versões
 
@@ -143,7 +145,7 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 | Concluído | M1 · Ambiente local       | Evidências locais registradas no marco acima. CI remoto e inspeção visual pendentes. |
 | Concluído | M2 · Sessão e navegação   | Testes de componente e Playwright locais.                                            |
 | Concluído | M3 · Cartões e categorias | Calendário, integridade e fluxos validados localmente.                               |
-| Pendente  | M4 · Compras              | —                                                                                    |
+| Concluído | M4 · Compras              | Cadastro, cronograma e regras de vínculo validados localmente.                       |
 | Pendente  | M5 · Assinaturas          | —                                                                                    |
 | Pendente  | M6 · Dashboard            | —                                                                                    |
 | Pendente  | M7 · Homologação          | —                                                                                    |
