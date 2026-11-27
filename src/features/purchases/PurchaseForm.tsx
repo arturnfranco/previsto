@@ -1,10 +1,11 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { suggestFirstPaymentMonth } from '../../domain/billing/cardCalendar';
+import {
+  shiftMonth,
+  suggestFirstPaymentMonth,
+} from '../../domain/billing/cardCalendar';
 import {
   firstMonthFromReference,
-  parseCents,
-  shiftMonth,
   splitInstallments,
 } from '../../domain/purchases/installments';
 import {
@@ -12,19 +13,12 @@ import {
   createCategory,
   type listCategories,
 } from '../categories/categories';
-import {
-  purchaseKey,
-  savePurchase,
-  type Purchase,
-  type PurchaseCard,
-} from './purchases';
+import { purchaseKey, savePurchase, type Purchase } from './purchases';
+
+import { money, parseCents } from '../../domain/money';
+import type { CardOption } from '../cards/cardOptions';
 
 type Category = Awaited<ReturnType<typeof listCategories>>[number];
-export const money = (cents: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-    cents / 100,
-  );
-
 export function PurchaseForm({
   purchase,
   cards,
@@ -33,7 +27,7 @@ export function PurchaseForm({
   onSaved,
 }: {
   purchase?: Purchase;
-  cards: PurchaseCard[];
+  cards: CardOption[];
   categories: Category[];
   onClose: () => void;
   onSaved: () => void;

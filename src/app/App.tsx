@@ -15,6 +15,7 @@ import { ThemePicker, useTheme } from '../features/settings/Theme';
 import { CategorySettings } from '../features/categories/CategorySettings';
 import { CardsPage } from '../features/cards/CardsPage';
 import { PurchasesPage } from '../features/purchases/PurchasesPage';
+import { SubscriptionsPage } from '../features/subscriptions/SubscriptionsPage';
 const pages = [
   ['/dashboard', 'Dashboard'],
   ['/parceladas', 'Parceladas'],
@@ -85,6 +86,7 @@ function Navigation({ cache }: { cache: QueryClient }) {
                   <h1>{name}</h1>
                   {path === '/cartoes' && <CardsPage />}
                   {path === '/parceladas' && <PurchasesPage />}
+                  {path === '/assinaturas' && <SubscriptionsPage />}
                   {path === '/configuracoes' && (
                     <>
                       <ThemePicker {...theme} />

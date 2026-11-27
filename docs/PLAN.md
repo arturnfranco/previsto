@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M4 concluídos com validação local registrada abaixo. M5 a M8 aguardam autorização.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M5 concluídos com validação local registrada abaixo. M6 a M8 aguardam autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -83,15 +83,17 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Validação local.** Migration aplicada ao Supabase local sem reset e tipos regenerados. Passaram `pnpm check` com 15 testes, `pnpm test:db` com 39 verificações e `pnpm test:e2e` com 8 cenários. A suíte de navegador cobre o mês manual preservado, o recálculo após edição, compra antiga com dia de vencimento desconhecido e confirmação de exclusão. Cartões e categorias vinculados a compras ficam protegidos no banco. A atualização dos indicadores será validada no M6. A execução no GitHub segue pendente.
 
-### M5 · Assinaturas e versões
+### M5 · Assinaturas mensais e versões
 
 **Entrada:** M3. **Cobertura:** RF-016 a RF-021, RF-029, RN-001 a RN-003, RN-007 a RN-011, RN-017 a RN-019, RN-021, RN-022, RN-024, RN-025, CA-009, CA-010, CA-014 a CA-020, CA-026, CA-029, CA-031 e CA-032.
 
-- [ ] Criar migrations e tipos de assinaturas e versões. Salvar assinatura e primeira versão atomicamente. Impedir referências cruzadas e exclusão de cartão usado apenas em versão histórica. Validar vigências e vínculos ativos na gravação.
-- [ ] Testar e implementar geração mensal/anual limitada à consulta. Derivar o dia nominal da primeira cobrança e, na periodicidade anual, também o mês. Aplicar valor e cartão vigentes na cobrança e, depois, o calendário desse cartão. Usar a data de encerramento como primeiro dia sem nova cobrança.
-- [ ] Entregar cadastro com criação de categoria, alteração de valor/cartão atual ou futura, cancelamento retroativo, atual ou futuro e exclusão confirmada. Listar ativas e encerradas com pesquisa, filtros e ordenação. Nova contratação cria outro registro.
+- [x] Criar migrations e tipos de assinaturas e versões. Salvar assinatura e primeira versão atomicamente. Impedir referências cruzadas e exclusão de cartão usado apenas em versão histórica. Validar vigências e vínculos ativos na gravação.
+- [x] Testar e implementar geração mensal limitada à consulta. Derivar o dia nominal da primeira cobrança. Aplicar valor e cartão vigentes na cobrança e, depois, o calendário desse cartão. Usar a data de encerramento como primeiro dia sem nova cobrança.
+- [x] Entregar cadastro com criação de categoria, alteração de valor/cartão atual ou futura, cancelamento retroativo, atual ou futuro e exclusão confirmada. Listar ativas e encerradas com pesquisa, filtros e ordenação. Nova contratação cria outro registro.
 
-**Saída verificável.** Uma anuidade de R$ 600 gera uma cobrança integral por ano. Uma assinatura iniciada em 29/02/2024 renova em 28/02/2025 e volta a 29/02/2028. A recorrência nominal em 31 usa 28/02/2027 e volta a 31/03/2027. Cobrança anterior ao cancelamento permanece mesmo com vencimento posterior. Exclusão remove também as versões. A consulta histórica mantém o cartão e o valor da cobrança original após troca de cartão.
+**Saída verificável.** Uma assinatura mensal de R$ 60 gera uma cobrança de R$ 60 por mês. Com dia nominal 31, fevereiro usa o dia 28 em 2027 e o dia 29 em 2028. Março volta ao dia 31. Cobrança anterior ao cancelamento permanece mesmo com vencimento posterior. Exclusão remove também as versões. A consulta histórica mantém o cartão e o valor da cobrança original após troca de cartão.
+
+**Validação local.** Migration aplicada ao Supabase local sem reset e tipos regenerados. `pnpm check` passou com 19 testes, `pnpm test:db` com 55 verificações e `pnpm test:e2e` com 9 cenários. A suíte cobre as versões de valor e cartão, a preservação de cobranças anteriores ao encerramento e a exclusão confirmada. A execução no GitHub segue pendente. A integração das cobranças nos indicadores por mês de vencimento será validada no M6.
 
 ### M6 · Dashboard e projeções
 
@@ -146,7 +148,7 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 | Concluído | M2 · Sessão e navegação   | Testes de componente e Playwright locais.                                            |
 | Concluído | M3 · Cartões e categorias | Calendário, integridade e fluxos validados localmente.                               |
 | Concluído | M4 · Compras              | Cadastro, cronograma e regras de vínculo validados localmente.                       |
-| Pendente  | M5 · Assinaturas          | —                                                                                    |
+| Concluído | M5 · Assinaturas mensais  | Cadastro, vigências e encerramento validados localmente.                             |
 | Pendente  | M6 · Dashboard            | —                                                                                    |
 | Pendente  | M7 · Homologação          | —                                                                                    |
 | Pendente  | M8 · Operação             | —                                                                                    |

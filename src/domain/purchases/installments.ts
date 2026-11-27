@@ -1,21 +1,13 @@
-import { installmentDueDate, type CardCalendar } from '../billing/cardCalendar';
+import {
+  installmentDueDate,
+  shiftMonth,
+  type CardCalendar,
+} from '../billing/cardCalendar';
 
-export const MAX_PURCHASE_CENTS = 99_999_999;
+import { MAX_COMMITMENT_CENTS } from '../money';
+
 export const MAX_INSTALLMENTS = 120;
 export const MIN_INSTALLMENTS = 2;
-
-export function parseCents(text: string) {
-  const input = text.trim();
-  const grouped = /^(\d{1,3}\.\d{3})(?:,(\d{1,2}))?$/.exec(input);
-  if (grouped)
-    return (
-      Number(grouped[1]?.replace('.', '')) * 100 +
-      Number((grouped[2] ?? '').padEnd(2, '0'))
-    );
-  const match = /^(\d{1,6})(?:[,.](\d{1,2}))?$/.exec(input);
-  if (!match) return undefined;
-  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-}
 
 export function splitInstallments(total: number, count: number) {
   if (
@@ -25,7 +17,11 @@ export function splitInstallments(total: number, count: number) {
   ) {
     throw new RangeError('Quantidade de parcelas deve estar entre 2 e 120.');
   }
-  if (!Number.isInteger(total) || total < count || total > MAX_PURCHASE_CENTS) {
+  if (
+    !Number.isInteger(total) ||
+    total < count ||
+    total > MAX_COMMITMENT_CENTS
+  ) {
     throw new RangeError(
       'Informe um total de até R$ 999.999,99 com pelo menos um centavo por parcela.',
     );
@@ -35,16 +31,6 @@ export function splitInstallments(total: number, count: number) {
     { length: count },
     (_, index) => base + (index < total % count ? 1 : 0),
   );
-}
-
-export function shiftMonth(value: string, offset: number) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))
-    throw new RangeError('Informe um mês e ano válidos.');
-  const date = new Date(value + '-01T00:00:00Z');
-  date.setUTCMonth(date.getUTCMonth() + offset);
-  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999)
-    throw new RangeError('Mês fora do intervalo aceito.');
-  return date.toISOString().slice(0, 7);
 }
 
 export function firstMonthFromReference(

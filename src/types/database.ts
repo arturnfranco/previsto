@@ -175,11 +175,97 @@ export type Database = {
           },
         ];
       };
+      subscription_versions: {
+        Row: {
+          amount_cents: number;
+          card_id: string;
+          effective_from: string;
+          id: string;
+          subscription_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          card_id: string;
+          effective_from: string;
+          id?: string;
+          subscription_id: string;
+          user_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          card_id?: string;
+          effective_from?: string;
+          id?: string;
+          subscription_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'subscription_versions_user_id_card_id_fkey';
+            columns: ['user_id', 'card_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['user_id', 'id'];
+          },
+          {
+            foreignKeyName: 'subscription_versions_user_id_subscription_id_fkey';
+            columns: ['user_id', 'subscription_id'];
+            isOneToOne: false;
+            referencedRelation: 'subscriptions';
+            referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
+      subscriptions: {
+        Row: {
+          category_id: string;
+          end_date: string | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          start_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          end_date?: string | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          start_date: string;
+          user_id: string;
+        };
+        Update: {
+          category_id?: string;
+          end_date?: string | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          start_date?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'subscriptions_user_id_category_id_fkey';
+            columns: ['user_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      cancel_subscription: {
+        Args: { ends_on: string; target_subscription: string };
+        Returns: undefined;
+      };
       create_card: {
         Args: {
           card_color: string;
@@ -191,12 +277,32 @@ export type Database = {
         };
         Returns: string;
       };
+      create_subscription: {
+        Args: {
+          charge_cents: number;
+          first_charge: string;
+          subscription_name: string;
+          subscription_notes: string;
+          target_card: string;
+          target_category: string;
+        };
+        Returns: string;
+      };
       schedule_card_calendar: {
         Args: {
           day_of_month: number;
           lead_days: number;
           starts_on: string;
           target_card: string;
+        };
+        Returns: string;
+      };
+      schedule_subscription_version: {
+        Args: {
+          charge_cents: number;
+          starts_on: string;
+          target_card: string;
+          target_subscription: string;
         };
         Returns: string;
       };

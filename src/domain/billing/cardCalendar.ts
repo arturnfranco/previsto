@@ -108,3 +108,13 @@ export function todayInRecife(now = new Date()) {
     parts.find((value) => value.type === type)?.value;
   return part('year') + '-' + part('month') + '-' + part('day');
 }
+
+export function shiftMonth(value: string, offset: number) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))
+    throw new RangeError('Informe um mês e ano válidos.');
+  const date = new Date(value + '-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999)
+    throw new RangeError('Mês fora do intervalo aceito.');
+  return date.toISOString().slice(0, 7);
+}

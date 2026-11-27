@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import {
   firstMonthFromReference,
-  parseCents,
   purchaseProgress,
   purchaseSchedule,
   splitInstallments,
 } from './installments';
+
+import { parseCents } from '../money';
 
 it('interprets cents exactly and allocates remainder to the earliest installments', () => {
   expect(parseCents('100,00')).toBe(10000);

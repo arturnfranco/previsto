@@ -90,7 +90,7 @@ Modelo lógico inicial; nomes e campos técnicos abaixo são decisões de implem
 | `card_calendars` | id, user_id, card_id, closing_lead_days, due_day, effective_from |
 | `categories` | id, user_id, name, active |
 | `purchases` | id, user_id, card_id, category_id, description, total_amount_cents, installment_count, purchase_date (nullable na modalidade antiga), first_invoice_month, notes |
-| `subscriptions` | id, user_id, category_id, name, recurrence, start_date, end_date (nullable), notes |
+| `subscriptions` | id, user_id, category_id, name, start_date, end_date (nullable), notes |
 | `subscription_versions` | id, user_id, subscription_id, card_id, amount_cents, effective_from |
 
 ```mermaid
@@ -104,9 +104,9 @@ erDiagram
 ```
 
 - `first_invoice_month` representa o primeiro dia do mês de referência confirmado; a modalidade de entrada não precisa ser persistida se os dados normalizados forem suficientes. Valor individual informado é convertido em total exato.
-- Dia nominal e mês anual da assinatura são derivados de `start_date`; não duplicar esses campos como fontes independentes.
+- Derivar o dia nominal da cobrança de `start_date`. Como todas as assinaturas do MVP são mensais, a periodicidade é implícita no modelo.
 - Calendários e versões: unicidade por entidade e data de vigência; versão aplicável é a mais recente cuja vigência não excede a data de referência. Na versão inicial, registrar a data informada pelo usuário a partir da qual o calendário é conhecido. Recusar vigência duplicada. Inserir novas vigências sem substituir as que já estão agendadas.
-- Restrições de domínio: valores positivos e limites do PRD, parcelas 2–120, dia de vencimento de 1 a 31, antecedência de fechamento em dias corridos inteiros positivos, periodicidade mensal/anual, categoria obrigatória, limites de texto.
+- Restrições de domínio: valores positivos e limites do PRD, parcelas 2–120, dia de vencimento de 1 a 31, antecedência de fechamento em dias corridos inteiros positivos, categoria obrigatória, limites de texto.
 - Chaves estrangeiras devem impedir referências entre proprietários (por exemplo, FKs compostas com `user_id`). Índices em FKs, proprietário e vigências. Restringir exclusão de cartões e categorias vinculados, inclusive cartões em versões históricas. Exclusão confirmada de assinatura pode remover versões dependentes; exclusão de compra remove suas ocorrências derivadas.
 - Criar entidade e versão inicial atomicamente; alterações envolvendo múltiplos registros devem ser transacionais, usando função SQL/RPC quando necessário. Validar novos vínculos ativos também no banco; preservar vínculos antigos ao editar outros campos. Não confiar exclusivamente em Zod.
 - Categorias iniciais do PRD devem ser provisionadas de forma idempotente para a conta, sem dados financeiros fictícios. Seeds de teste apenas no ambiente local.
@@ -131,7 +131,7 @@ Alterações de calendário têm vigência atual ou futura. Preservar meses das 
 
 ### 6.3 Assinaturas
 
-Gerar ocorrências mensais ou anuais a partir da primeira cobrança até a janela consultada; não gerar antes do início nem na data de cancelamento ou depois. Selecionar preço e cartão pela data de cobrança, depois calendário vigente nessa data para determinar fatura. Preservar cobranças anteriores mesmo quando vencem após cancelamento. Alterações de preço/cartão apenas atuais ou futuras; cancelamento admite data retroativa. Renovação anual integral no mês de vencimento.
+Gerar ocorrências mensais a partir da primeira cobrança até a janela consultada; não gerar antes do início nem na data de cancelamento ou depois. Selecionar preço e cartão pela data de cobrança, depois calendário vigente nessa data para determinar fatura. Preservar cobranças anteriores mesmo quando vencem após cancelamento. Alterações de preço/cartão apenas atuais ou futuras; cancelamento admite data retroativa.
 
 ### 6.4 Projeções
 
@@ -164,7 +164,7 @@ Priorizar planos gratuitos. Limites comerciais, disponibilidade de backups geren
 
 ## 10. Estratégia de testes
 
-- Vitest: centavos, arredondamento, limites, datas curtas/bissextas, fechamento, virada de ano, compras antigas, versões, cancelamento, recorrência anual, filtros, saldo futuro, comparação com zero e status. Cobrir critérios do PRD.
+- Vitest: centavos, arredondamento, limites, datas curtas/bissextas, fechamento, virada de ano, compras antigas, versões, cancelamento, recorrência mensal, filtros, saldo futuro, comparação com zero e status. Cobrir critérios do PRD.
 - Testing Library: formulários, validação, estados vazios/erro/carregamento, filtros, confirmação de exclusão e tema.
 - Playwright: login/logout, CRUD crítico, cadastro de compra antiga, assinatura, atualização de dashboard e navegação responsiva.
 - Banco: migrations, integridade, atomicidade, restrições, RLS e referências entre proprietários. Testar acesso anônimo e duas contas fictícias.

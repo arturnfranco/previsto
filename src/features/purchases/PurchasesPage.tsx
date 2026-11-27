@@ -6,15 +6,16 @@ import {
   purchaseSchedule,
 } from '../../domain/purchases/installments';
 import { categoryKey, listCategories } from '../categories/categories';
-import { money, PurchaseForm } from './PurchaseForm';
+import { PurchaseForm } from './PurchaseForm';
 import {
   deletePurchase,
-  listPurchaseCards,
   listPurchases,
-  purchaseCardKey,
   purchaseKey,
   type Purchase,
 } from './purchases';
+
+import { money } from '../../domain/money';
+import { cardOptionsKey, listCardOptions } from '../cards/cardOptions';
 
 const statusLabels = {
   future: 'Futura',
@@ -27,8 +28,8 @@ export function PurchasesPage() {
   const cache = useQueryClient();
   const purchases = useQuery({ queryKey: purchaseKey, queryFn: listPurchases });
   const cards = useQuery({
-    queryKey: purchaseCardKey,
-    queryFn: listPurchaseCards,
+    queryKey: cardOptionsKey,
+    queryFn: listCardOptions,
   });
   const categories = useQuery({
     queryKey: categoryKey,

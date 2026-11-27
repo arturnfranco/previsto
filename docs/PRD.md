@@ -48,7 +48,7 @@ Cinco módulos: Dashboard, Parceladas, Assinaturas, Cartões e Configurações. 
 
 ### 4.4 Assinaturas
 
--   **RF-016:** Cadastrar assinatura com nome, valor por cobrança, cartão, periodicidade mensal ou anual, dia da cobrança derivado da data de início, data de início, categoria obrigatória e observações opcionais.
+-   **RF-016:** Cadastrar assinatura mensal com nome, valor por cobrança, cartão, data de início, categoria obrigatória e observações opcionais. Derivar o dia de cobrança da data de início.
 -   **RF-017:** Projetar cobranças recorrentes por prazo indeterminado, até cancelamento manual.
 -   **RF-018:** Alterar valor e cartão com data de vigência atual ou futura, preservando versões anteriores.
 -   **RF-019:** Cancelar com data de encerramento retroativa, atual ou futura, preservando cobranças anteriores à data de encerramento.
@@ -87,7 +87,7 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 
 ### 5.2 Assinaturas
 
--   **RN-008:** Data de início representa a primeira cobrança e ancora as renovações anuais. Recorrência mensal gera uma cobrança por mês; anual, uma por ano. A cobrança anual é integralmente contabilizada na fatura correspondente, sem diluição.
+-   **RN-008:** A data de início representa a primeira cobrança. Gerar uma cobrança por mês, ancorada no dia nominal da primeira cobrança, e atribuir seu valor integral à fatura correspondente.
 -   **RN-009:** Alterações de valor ou cartão aplicam-se às cobranças a partir da data de vigência atual ou futura. Preservar condições anteriores.
 -   **RN-010:** A data de cancelamento é o primeiro dia sem novas cobranças. Cobranças anteriores permanecem nas faturas correspondentes, mesmo quando vencem depois do cancelamento.
 -   **RN-011:** Nova contratação de assinatura cancelada constitui novo registro.
@@ -121,7 +121,7 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 1.  Primeiro acesso: autenticar, visualizar estado vazio, cadastrar cartão e registrar primeiro compromisso.
 2.  Compra nova: escolher cartão e categoria, informar valores e quantidade, conferir mês sugerido e ajustar se necessário, salvar e atualizar projeções.
 3.  Compra antiga: informar parcela de referência e mês de vencimento ou primeira parcela e data original; conferir valores e salvar.
-4.  Assinatura: informar dados, periodicidade e primeira cobrança; salvar; alterações posteriores de preço ou cartão têm vigência; cancelamento interrompe novas cobranças.
+4.  Assinatura: informar os dados e a data da primeira cobrança mensal; salvar; alterações posteriores de preço ou cartão têm vigência; cancelamento interrompe novas cobranças.
 5.  Consulta: selecionar mês e filtros no dashboard, consultar indicadores, gráfico, tabela e listas; acessar módulos para editar registros.
 
 ## 8. Critérios de aceitação
@@ -155,7 +155,7 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 
   CA-013                  Exclusão confirmada de compra                               Registro e parcelas desaparecem das consultas.
 
-  CA-014                  Assinatura anual de R\$ 600                                 Uma cobrança integral por ciclo anual, no mês da fatura correspondente.
+  CA-014                  Assinatura mensal de R\$ 60                                 Uma cobrança de R\$ 60 por mês enquanto vigente, atribuída à fatura correspondente.
 
   CA-015                  Alteração de preço ou cartão de assinatura                  Cobranças anteriores mantêm condições antigas; novas seguem vigência.
 
@@ -184,7 +184,7 @@ Categorias iniciais aprovadas: Alimentação; Casa e decoração; Educação; El
 
 ## 9. Fora do escopo
 
-Compras à vista; controle de pagamentos efetivos; antecipação de parcelas; controle detalhado de estornos; limites de cartão; integração bancária, Open Finance e pagamentos; importação e exportação; interface de backup/restauração; notificações; matriz de compromissos; telas individuais de detalhamento; reativação de assinaturas; períodos gratuitos; prazo de encerramento automático no cadastro; recorrências diferentes de mensal e anual; cadastro público, gestão de usuários, perfis, login social e MFA; aplicativo nativo; modo offline; Personal Hub.
+Compras à vista; controle de pagamentos efetivos; antecipação de parcelas; controle detalhado de estornos; limites de cartão; integração bancária, Open Finance e pagamentos; importação e exportação; interface de backup/restauração; notificações; matriz de compromissos; telas individuais de detalhamento; reativação de assinaturas; períodos gratuitos; prazo de encerramento automático no cadastro; assinaturas anuais e outras periodicidades diferentes da mensal; cadastro público, gestão de usuários, perfis, login social e MFA; aplicativo nativo; modo offline; Personal Hub.
 
 ## 10. Evolução e decisões pendentes
 
@@ -193,7 +193,7 @@ Não há roadmap funcional futuro aprovado. O objetivo é resolver o problema at
 As decisões de borda aprovadas durante a arquitetura complementam os requisitos anteriores:
 
 - **RN-021:** Alterações de calendário têm vigência atual ou futura, nunca retroativa. A antecedência do fechamento é um número inteiro positivo de dias corridos. Para parcelas existentes, preservar o mês de referência e atualizar o dia dos vencimentos futuros conforme a vigência. Para assinaturas, utilizar o calendário vigente na data da cobrança, preservando cobranças anteriores.
-- **RN-022:** Derivar o dia nominal da primeira cobrança da assinatura; nas anuais, também o mês. Aplicar RN-003 em meses curtos e anos não bissextos.
+- **RN-022:** Derivar o dia nominal da primeira cobrança mensal. Aplicar RN-003 em meses curtos, inclusive fevereiro em anos comuns e bissextos.
 - **RN-023:** Na comparação percentual, se anterior = 0 e atual > 0, mostrar um traço; se ambos = 0, mostrar 0%.
 - **RN-024:** Categorias desativadas impedem novos vínculos, preservando os existentes e consultas históricas.
 - **RN-025:** Valores positivos até R$ 999.999,99 por compromisso; compras de 2 a 120 parcelas, nenhuma de valor zero. Nomes e descrições até 120 caracteres; observações até 1.000 caracteres.
@@ -207,7 +207,7 @@ As decisões de borda aprovadas durante a arquitetura complementam os requisitos
 |---|---|---|
 | CA-027 | Calendário com vigência passada ou antecedência de fechamento zero, negativa ou fracionária | Rejeitar. |
 | CA-028 | Mudança de vencimento de 10 para 20 com vigência em 01/02/2027 | Janeiro permanece dia 10; parcelas de fevereiro em diante vencem dia 20, mantendo os meses. |
-| CA-029 | Assinatura anual iniciada em 29/02 | Renovação em fevereiro, dia 28 em ano não bissexto e 29 em ano bissexto. |
+| CA-029 | Assinatura mensal com dia nominal 31 em ano bissexto | Cobrar em 29/02 e voltar ao dia 31 em março. |
 | CA-030 | Comparação com anterior zero | Traço se atual positivo; 0% se ambos zero. |
 | CA-031 | Categoria desativada | Histórico preservado; novo vínculo rejeitado. |
 | CA-032 | Valores ou quantidades fora dos limites | Rejeitar, inclusive total calculado acima do limite ou parcela zero. |
