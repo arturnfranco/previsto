@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { todayInRecife } from '../../domain/billing/cardCalendar';
@@ -25,6 +26,7 @@ const statusLabels = {
 const formatDate = (value: string) => value.split('-').reverse().join('/');
 
 export function PurchasesPage() {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const purchases = useQuery({ queryKey: purchaseKey, queryFn: listPurchases });
   const cards = useQuery({
@@ -274,6 +276,7 @@ export function PurchasesPage() {
         <div
           role="group"
           aria-label="Confirmar exclusão da compra"
+          ref={panelFocus}
           className="space-y-2 rounded-lg border border-current/20 p-4"
         >
           <p>
@@ -293,6 +296,7 @@ export function PurchasesPage() {
               Confirmar exclusão
             </button>
             <button
+              data-initial-focus
               disabled={remove.isPending}
               onClick={() => setConfirming(undefined)}
             >

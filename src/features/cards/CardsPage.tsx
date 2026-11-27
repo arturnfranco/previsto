@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { calendarOn, todayInRecife } from '../../domain/billing/cardCalendar';
@@ -75,6 +76,7 @@ function formatDate(value: string) {
 }
 
 export function CardsPage() {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const cards = useQuery({ queryKey: cardsKey, queryFn: listCards });
   const [search, setSearch] = useState('');
@@ -171,7 +173,11 @@ export function CardsPage() {
         Novo cartão
       </button>
       {form && (
-        <form key={form.kind + (selected?.id ?? '')} onSubmit={submit}>
+        <form
+          ref={panelFocus}
+          key={form.kind + (selected?.id ?? '')}
+          onSubmit={submit}
+        >
           <h2 className="font-semibold">
             {form.kind === 'schedule'
               ? 'Agendar calendário'
@@ -185,6 +191,7 @@ export function CardsPage() {
                 Nome
                 <input
                   name="name"
+                  data-initial-focus
                   defaultValue={selected?.name}
                   required
                   maxLength={120}
@@ -216,6 +223,7 @@ export function CardsPage() {
                 Dia do vencimento
                 <input
                   name="dueDay"
+                  data-initial-focus={form.kind === 'schedule' ? '' : undefined}
                   type="number"
                   min={1}
                   max={31}
@@ -406,6 +414,7 @@ export function CardsPage() {
         <div
           role="group"
           aria-label="Confirmar exclusão do cartão"
+          ref={panelFocus}
           className="space-y-2 rounded-lg border border-current/20 p-4"
         >
           <p>
@@ -422,6 +431,7 @@ export function CardsPage() {
               Confirmar exclusão
             </button>
             <button
+              data-initial-focus
               disabled={mutation.isPending}
               onClick={() => {
                 setConfirming(undefined);

@@ -175,6 +175,8 @@ for (const mobile of [false, true]) {
       }
       await page.getByLabel('Escuro').check();
       await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+      await page.getByLabel('Claro').check();
+      await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
       await page.getByLabel('Automático').check();
       await page.emulateMedia({ colorScheme: 'light' });
       await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');

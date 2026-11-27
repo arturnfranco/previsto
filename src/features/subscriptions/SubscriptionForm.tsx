@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useId, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MAX_COMMITMENT_CENTS, parseCents } from '../../domain/money';
@@ -31,6 +32,7 @@ export function SubscriptionForm({
   onSave: (change: SubscriptionChange) => void;
   onClose: () => void;
 }) {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const id = useId();
   const subscription = 'value' in editor ? editor.value : undefined;
@@ -102,7 +104,7 @@ export function SubscriptionForm({
   }
 
   return (
-    <form onSubmit={submit} className="!w-full !max-w-lg">
+    <form ref={panelFocus} onSubmit={submit} className="!w-full !max-w-lg">
       <h2 className="font-semibold">
         {editor.kind === 'create'
           ? 'Nova assinatura mensal'
@@ -114,7 +116,7 @@ export function SubscriptionForm({
       {editor.kind === 'create' && (
         <label>
           Nome da assinatura
-          <input name="name" maxLength={120} required />
+          <input name="name" data-initial-focus maxLength={120} required />
         </label>
       )}
       <label>
@@ -125,6 +127,7 @@ export function SubscriptionForm({
             : 'Primeiro dia sem cobrança'}
         <input
           type="date"
+          data-initial-focus={editor.kind !== 'create' ? '' : undefined}
           required
           value={date}
           min={editor.kind === 'schedule' ? earliest : '0001-01-01'}

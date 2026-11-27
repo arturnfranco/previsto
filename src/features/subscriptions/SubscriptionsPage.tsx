@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -30,6 +31,7 @@ function chargeWindow(month: string) {
 }
 
 export function SubscriptionsPage() {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const subscriptions = useQuery({
     queryKey: subscriptionsKey,
@@ -298,6 +300,7 @@ export function SubscriptionsPage() {
         <div
           role="group"
           aria-label="Confirmar exclusão da assinatura"
+          ref={panelFocus}
           className="space-y-2 rounded-lg border border-current/20 p-4"
         >
           <p>
@@ -313,7 +316,11 @@ export function SubscriptionsPage() {
             >
               Confirmar exclusão
             </button>
-            <button disabled={mutation.isPending} onClick={() => open()}>
+            <button
+              data-initial-focus
+              disabled={mutation.isPending}
+              onClick={() => open()}
+            >
               Cancelar exclusão
             </button>
           </div>

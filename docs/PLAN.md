@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M6 concluídos com validação local registrada abaixo. M7 e M8 aguardam autorização.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M7 concluídos com validação local registrada abaixo. M8 aguarda autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -111,11 +111,33 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Entrada:** M1 a M6. **Cobertura:** os cinco fluxos do PRD §7, CA-001 a CA-034 e RNF-001 a RNF-005.
 
-- [ ] Reunir evidências por CA: teste de domínio, banco, componente ou E2E, conforme o comportamento. Completar os cenários cuja comprovação começou em outro marco, incluindo CA-002 com dados, CA-010 com compromissos e CA-011 com dashboard.
-- [ ] Executar Playwright com Supabase local para primeiro acesso → cartão → primeiro compromisso, compra antiga, assinatura, projeções após mutação e logout. Usar duas sessões da mesma conta para sincronização e contas distintas para isolamento. Conferir atualização após nova consulta e ausência de dados do usuário anterior no cache.
-- [ ] Validar desktop e celular, navegação por teclado e foco nos modais, formulários e filtros, estados vazio/carregando/erro/sucesso, tema automático e ausência de páginas individuais de detalhe. Revisar instruções de setup e execução com dados fictícios.
+- [x] Reunir evidências por CA: teste de domínio, banco, componente ou E2E, conforme o comportamento. Completar os cenários cuja comprovação começou em outro marco, incluindo CA-002 com dados, CA-010 com compromissos e CA-011 com dashboard.
+- [x] Executar Playwright com Supabase local para primeiro acesso → cartão → primeiro compromisso, compra antiga, assinatura, projeções após mutação e logout. Usar duas sessões da mesma conta para sincronização e contas distintas para isolamento. Conferir atualização após nova consulta e ausência de dados do usuário anterior no cache.
+- [x] Validar desktop e celular, navegação por teclado e foco nos modais, formulários e filtros, estados vazio/carregando/erro/sucesso, tema automático e ausência de páginas individuais de detalhe. Revisar instruções de setup e execução com dados fictícios.
 
 **Saída verificável.** `pnpm check`, `pnpm test:db` e `pnpm test:e2e` aprovados em ambiente isolado. CI executa instalação congelada, verificações, banco local e E2E sem segredos de produção. Registrar verificações manuais, falhas e correções; um cenário pendente permanece aberto.
+
+**Homologação local.** A instalação com lockfile congelado e `pnpm check` passaram com 24 testes. Uma instância Supabase descartável aplicou as quatro migrations desde um banco novo. Nela, passaram 55 verificações SQL e 12 cenários Playwright em Chromium. Os cenários incluíram desktop, viewport de 390 px, teclado, troca de conta na mesma aba, cancelamento de confirmação e indisponibilidade de consulta simulada. Os formulários e confirmações usam painéis dentro da página. O foco inicial e o retorno ao acionador ao cancelar foram validados. Testes em dispositivo físico e consulta de resultados de CI no GitHub seguem pendentes. O workflow foi revisado e a consulta remota com `gh` exigiu autenticação.
+
+#### Matriz de evidências de aceitação
+
+| Critérios                              | Evidência                                                                                                                                                                                      | Comportamento verificado                                                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| CA-001                                 | [Sessão E2E](../tests/e2e/session.spec.ts), testes SQL de RLS                                                                                                                                  | Acesso sem sessão, token inválido, logout e acesso anônimo ao banco.                                                                         |
+| CA-002, CA-003                         | [Homologação E2E](../tests/e2e/homologation.spec.ts)                                                                                                                                           | Primeiro acesso vazio, 11 categorias, primeiro cartão e compra em duas sessões. A troca de conta na mesma aba não exibe dados anteriores.    |
+| CA-004, CA-005, CA-006                 | [Parcelas no domínio](../src/domain/purchases/installments.test.ts), [compras E2E](../tests/e2e/purchases.spec.ts)                                                                             | Distribuição do resto, valor individual e inferência a partir da parcela 6/10.                                                               |
+| CA-007, CA-008                         | [Calendário no domínio](../src/domain/billing/cardCalendar.test.ts), [compras E2E](../tests/e2e/purchases.spec.ts)                                                                             | Sugestões antes, no dia e depois do fechamento, com ajuste manual no formulário.                                                             |
+| CA-009, CA-014, CA-029                 | [Recorrência mensal no domínio](../src/domain/subscriptions/monthly.test.ts)                                                                                                                   | Uma cobrança por mês, ajuste em fevereiro comum e bissexto e retorno ao dia 31.                                                              |
+| CA-010, CA-028                         | [Calendário no domínio](../src/domain/billing/cardCalendar.test.ts), [homologação E2E](../tests/e2e/homologation.spec.ts)                                                                      | Calendário alterado com compra existente. Dias históricos preservados e novo vencimento refletido no dashboard.                              |
+| CA-011, CA-013                         | [Compras E2E](../tests/e2e/purchases.spec.ts), [dashboard E2E](../tests/e2e/dashboard.spec.ts)                                                                                                 | Edição do cronograma e recálculo dos totais após editar e excluir.                                                                           |
+| CA-012, CA-033                         | [Parcelas no domínio](../src/domain/purchases/installments.test.ts), [homologação E2E](../tests/e2e/homologation.spec.ts)                                                                      | Três status por mês, com compra concluída e cronograma ainda consultáveis.                                                                   |
+| CA-015, CA-016, CA-017                 | [Assinaturas E2E](../tests/e2e/subscriptions.spec.ts), [recorrência no domínio](../src/domain/subscriptions/monthly.test.ts), [assinaturas no banco](../supabase/tests/subscriptions.test.sql) | Versões de valor e cartão, limite do cancelamento, preservação da cobrança anterior e exclusão do histórico.                                 |
+| CA-018, CA-019, CA-031                 | [Compras no banco](../supabase/tests/purchases.test.sql), [assinaturas no banco](../supabase/tests/subscriptions.test.sql), [sessão E2E](../tests/e2e/session.spec.ts)                         | Inativação preserva vínculos, impede novos e mantém a proteção de registros vinculados.                                                      |
+| CA-020, CA-032                         | [Homologação E2E](../tests/e2e/homologation.spec.ts), [compras no banco](../supabase/tests/purchases.test.sql), [parcelas no domínio](../src/domain/purchases/installments.test.ts)            | Categoria obrigatória com foco e mensagem de validação, limites de valor e quantidade.                                                       |
+| CA-021, CA-022, CA-023, CA-024, CA-030 | [Projeções no domínio](../src/domain/projections/dashboard.test.ts), [dashboard E2E](../tests/e2e/dashboard.spec.ts)                                                                           | Horizonte, saldo além da janela, filtros combinados, finalizações e comparação com base zero ou positiva.                                    |
+| CA-025, CA-026                         | [Sessão E2E](../tests/e2e/session.spec.ts), [homologação E2E](../tests/e2e/homologation.spec.ts)                                                                                               | Desktop e tela móvel, tema, pesquisa, filtros, ordenação, gestão de categorias e cronograma na listagem.                                     |
+| CA-027                                 | [Cartões no banco](../supabase/tests/cards.test.sql)                                                                                                                                           | Rejeição de vigência passada e antecedência zero. O contrato do RPC exige antecedência inteira e a restrição da coluna exige valor positivo. |
+| CA-034                                 | [Compras E2E](../tests/e2e/purchases.spec.ts)                                                                                                                                                  | Nova sugestão ao editar a data, confirmação ou ajuste e recálculo do cronograma.                                                             |
 
 ### M8 · Configuração manual, publicação e recuperação
 
@@ -143,16 +165,16 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 
 ## Acompanhamento
 
-| Estado    | Marco                     | Evidência                                                                            |
-| --------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| Aprovado  | Planejamento              | Aprovação do proprietário registrada na conversa.                                    |
-| Concluído | M1 · Ambiente local       | Evidências locais registradas no marco acima. CI remoto e inspeção visual pendentes. |
-| Concluído | M2 · Sessão e navegação   | Testes de componente e Playwright locais.                                            |
-| Concluído | M3 · Cartões e categorias | Calendário, integridade e fluxos validados localmente.                               |
-| Concluído | M4 · Compras              | Cadastro, cronograma e regras de vínculo validados localmente.                       |
-| Concluído | M5 · Assinaturas mensais  | Cadastro, vigências e encerramento validados localmente.                             |
-| Concluído | M6 · Dashboard            | Projeções, filtros e atualizações validados localmente.                              |
-| Pendente  | M7 · Homologação          | —                                                                                    |
-| Pendente  | M8 · Operação             | —                                                                                    |
+| Estado                | Marco                     | Evidência                                                                            |
+| --------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| Aprovado              | Planejamento              | Aprovação do proprietário registrada na conversa.                                    |
+| Concluído             | M1 · Ambiente local       | Evidências locais registradas no marco acima. CI remoto e inspeção visual pendentes. |
+| Concluído             | M2 · Sessão e navegação   | Testes de componente e Playwright locais.                                            |
+| Concluído             | M3 · Cartões e categorias | Calendário, integridade e fluxos validados localmente.                               |
+| Concluído             | M4 · Compras              | Cadastro, cronograma e regras de vínculo validados localmente.                       |
+| Concluído             | M5 · Assinaturas mensais  | Cadastro, vigências e encerramento validados localmente.                             |
+| Concluído             | M6 · Dashboard            | Projeções, filtros e atualizações validados localmente.                              |
+| Homologado localmente | M7 · Homologação          | Suítes aprovadas em ambiente local. Execução no GitHub pendente.                     |
+| Pendente              | M8 · Operação             | —                                                                                    |
 
 As caixas em cada marco acompanham as tarefas. Ao concluir uma, marcar apenas o que foi efetivamente entregue. Atualizar o estado do marco e a referência à evidência após verificar seu critério de saída.

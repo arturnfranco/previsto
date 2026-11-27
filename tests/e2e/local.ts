@@ -1,9 +1,17 @@
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
 export function localBackend() {
+  const workdir = process.env.PREVISTO_TEST_SUPABASE_WORKDIR;
   const raw = execFileSync(
     'pnpm',
-    ['exec', 'supabase', 'status', '-o', 'env'],
+    [
+      'exec',
+      'supabase',
+      'status',
+      '-o',
+      'env',
+      ...(workdir ? ['--workdir', workdir] : []),
+    ],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
   );
   const values = Object.fromEntries(

@@ -2,7 +2,7 @@
 
 Aplicação web privada para acompanhar compras parceladas e assinaturas de cartão de crédito, centralizar compromissos financeiros e prever despesas futuras sem depender de planilhas.
 
-**Status:** M6 concluído com validação local do dashboard e das projeções de compromissos.
+**Status:** MVP homologado localmente no M7. A configuração de produção integra o M8.
 
 O Previsto é destinado inicialmente a um único usuário, com uso prioritário no computador e acesso responsivo pelo celular. Os dados são cadastrados manualmente e sincronizados entre dispositivos. Os valores representam compromissos previstos, não pagamentos realizados nem a fatura integral do cartão.
 
@@ -67,6 +67,8 @@ Em **Parceladas**, informe a data da compra e confirme o mês de pagamento previ
 Em um Supabase local já iniciado, aplique as migrations pendentes com `pnpm exec supabase migration up --local`. O catálogo inicial é preparado para contas existentes pela migration e para novas contas no momento da criação.
 
 Com o Supabase local ativo, instale o navegador com `pnpm exec playwright install chromium` e rode `pnpm test:e2e`. A suíte cria e remove sua própria conta fictícia pela API administrativa local. O servidor de teste recebe apenas a URL e a chave pública. O CI executa `pnpm check`, `pnpm test:db` e a suíte E2E em Chromium. Para regenerar os tipos, use `pnpm db:types > src/types/database.ts` e formate o arquivo com Prettier. Aplique migrations pendentes antes de gerar os tipos.
+
+Para homologar os fluxos, execute `pnpm check`, `pnpm test:db` e `pnpm test:e2e` com o Supabase local. Os testes de banco trabalham em transações revertidas ao final. O Playwright cobre também o primeiro compromisso, a mudança de calendário com dados existentes e a troca de conta na mesma aba. Consulte a matriz do M7 no [plano](docs/PLAN.md#m7--homologação-integrada-do-mvp).
 
 ## Estrutura planejada
 

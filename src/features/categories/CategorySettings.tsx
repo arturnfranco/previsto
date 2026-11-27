@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client } from '../../lib/supabase/client';
@@ -28,6 +29,7 @@ async function changeCategory(change: Change) {
 }
 
 export function CategorySettings() {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const categories = useQuery({
     queryKey: categoryKey,
@@ -153,6 +155,7 @@ export function CategorySettings() {
         <div
           role="group"
           aria-label="Confirmar exclusão"
+          ref={panelFocus}
           className="mt-4 rounded-lg border border-current/20 p-4"
         >
           <p>
@@ -167,6 +170,7 @@ export function CategorySettings() {
             Confirmar exclusão
           </button>
           <button
+            data-initial-focus
             disabled={mutation.isPending}
             onClick={() => setConfirming(undefined)}
           >

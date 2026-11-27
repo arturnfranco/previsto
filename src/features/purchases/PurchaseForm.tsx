@@ -1,3 +1,4 @@
+import { usePanelFocus } from '../usePanelFocus';
 import { useId, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -32,6 +33,7 @@ export function PurchaseForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const panelFocus = usePanelFocus();
   const cache = useQueryClient();
   const fieldId = useId();
   const [mode, setMode] = useState(
@@ -164,7 +166,7 @@ export function PurchaseForm({
   }
 
   return (
-    <form className="!w-full !max-w-2xl" onSubmit={submit}>
+    <form ref={panelFocus} className="!w-full !max-w-2xl" onSubmit={submit}>
       <h2 className="font-semibold">
         {purchase ? 'Editar compra' : 'Nova compra parcelada'}
       </h2>
@@ -172,6 +174,7 @@ export function PurchaseForm({
         Descrição
         <input
           name="description"
+          data-initial-focus
           required
           maxLength={120}
           defaultValue={purchase?.description}
