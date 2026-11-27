@@ -32,6 +32,14 @@ function shiftDays(value: string, days: number) {
   return iso(date);
 }
 
+export function earliestChargeForDueWindow(firstDue: string, maxLead: number) {
+  // The preceding nominal due date can be up to 31 days before the window.
+  const firstSupported = civilDate('0001-01-01');
+  const availableDays =
+    (civilDate(firstDue).getTime() - firstSupported.getTime()) / 86_400_000;
+  return shiftDays(firstDue, -Math.min(availableDays, maxLead + 31));
+}
+
 export function dueDate(month: string, day: number) {
   if (!Number.isInteger(day) || day < 1 || day > 31)
     throw new RangeError('Invalid due day.');

@@ -17,6 +17,7 @@ body {
   margin: 0;
 }
 main {
+  min-width: 0;
   padding: clamp(1rem, 5vw, 4rem);
 }
 .login {

@@ -2,7 +2,7 @@
 
 Aplicação web privada para acompanhar compras parceladas e assinaturas de cartão de crédito, centralizar compromissos financeiros e prever despesas futuras sem depender de planilhas.
 
-**Status:** M5 concluído com validação local de assinaturas mensais e histórico de alterações.
+**Status:** M6 concluído com validação local do dashboard e das projeções de compromissos.
 
 O Previsto é destinado inicialmente a um único usuário, com uso prioritário no computador e acesso responsivo pelo celular. Os dados são cadastrados manualmente e sincronizados entre dispositivos. Os valores representam compromissos previstos, não pagamentos realizados nem a fatura integral do cartão.
 

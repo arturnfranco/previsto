@@ -1,4 +1,5 @@
 import { client } from '../../lib/supabase/client';
+import { readPages } from '../../lib/supabase/readPages';
 import type { Tables, TablesInsert } from '../../types/database';
 
 export const purchaseKey = ['purchases'] as const;
@@ -11,9 +12,14 @@ function backend() {
 }
 
 export async function listPurchases() {
-  const { data, error } = await backend().from('purchases').select('*');
-  if (error) throw error;
-  return data;
+  return readPages((after, limit) => {
+    const query = backend()
+      .from('purchases')
+      .select('*')
+      .order('id')
+      .limit(limit);
+    return after ? query.gt('id', after) : query;
+  });
 }
 
 export async function savePurchase({

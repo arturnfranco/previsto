@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   BrowserRouter,
   NavLink,
@@ -16,6 +16,7 @@ import { CategorySettings } from '../features/categories/CategorySettings';
 import { CardsPage } from '../features/cards/CardsPage';
 import { PurchasesPage } from '../features/purchases/PurchasesPage';
 import { SubscriptionsPage } from '../features/subscriptions/SubscriptionsPage';
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'));
 const pages = [
   ['/dashboard', 'Dashboard'],
   ['/parceladas', 'Parceladas'],
@@ -84,6 +85,13 @@ function Navigation({ cache }: { cache: QueryClient }) {
               element={
                 <>
                   <h1>{name}</h1>
+                  {path === '/dashboard' && (
+                    <Suspense
+                      fallback={<p role="status">Carregando projeções…</p>}
+                    >
+                      <DashboardPage />
+                    </Suspense>
+                  )}
                   {path === '/cartoes' && <CardsPage />}
                   {path === '/parceladas' && <PurchasesPage />}
                   {path === '/assinaturas' && <SubscriptionsPage />}

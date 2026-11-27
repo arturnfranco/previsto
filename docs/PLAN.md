@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M5 concluídos com validação local registrada abaixo. M6 a M8 aguardam autorização.
+**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M6 concluídos com validação local registrada abaixo. M7 e M8 aguardam autorização.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -99,11 +99,13 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 **Entrada:** M4 e M5. **Cobertura:** RF-022 a RF-027, RN-001, RN-012 a RN-016, RN-019, RN-023, RNF-004 e RNF-005, CA-011, CA-021 a CA-024 e CA-030.
 
-- [ ] Normalizar as ocorrências por vencimento, valor, origem, cartão e categoria. Incluir cobranças anteriores à janela que vencem dentro dela. Cobrir o mês anterior, o selecionado e os 11 seguintes. Calcular separadamente o saldo das parcelas de todos os meses posteriores ao selecionado.
-- [ ] Aplicar os filtros à ocorrência histórica antes de agregar. Usar os mesmos resultados para os cinco indicadores, barras empilhadas, tabela detalhada, listas, finalizações e distribuições por cartão e categoria. Invalidar as consultas afetadas após mutações.
-- [ ] Oferecer seleção de mês/ano com mês atual inicial e comparação por tipo e total usando os mesmos filtros no mês anterior. Apresentar BRL, datas brasileiras e linguagem de previsão em todos os módulos.
+- [x] Normalizar as ocorrências por vencimento, valor, origem, cartão e categoria. Incluir cobranças anteriores à janela que vencem dentro dela. Cobrir o mês anterior, o selecionado e os 11 seguintes. Calcular separadamente o saldo das parcelas de todos os meses posteriores ao selecionado.
+- [x] Aplicar os filtros à ocorrência histórica antes de agregar. Usar os mesmos resultados para os cinco indicadores, barras empilhadas, tabela detalhada, listas, finalizações e distribuições por cartão e categoria. Invalidar as consultas afetadas após mutações.
+- [x] Oferecer seleção de mês/ano com mês atual inicial e comparação por tipo e total usando os mesmos filtros no mês anterior. Apresentar BRL, datas brasileiras e linguagem de previsão em todos os módulos.
 
 **Saída verificável.** Para novembro/2026, a tabela e o gráfico terminam em outubro/2027 e uma parcela em novembro/2027 entra no saldo futuro. Últimas parcelas de R$ 180 e R$ 120 resultam em redução de R$ 300. A comparação de R$ 100 para R$ 120 dá +R$ 20 e +20%. Com base zero, exibir um traço quando o atual for positivo e 0% quando ambos forem zero. Repetir os testes com filtros combinados, troca de cartão e edição/exclusão que altere o histórico. Conferir totais com valores esperados calculados à mão.
+
+**Validação local.** `pnpm check` passou com 24 testes e `pnpm test:e2e` com 10 cenários em Chromium e Supabase local. Cobertos o horizonte de 12 meses, o saldo posterior à projeção, a comparação com base zero, a cobrança anterior à janela, os filtros históricos e o recálculo após alteração e exclusão de compras. A execução no GitHub segue pendente.
 
 ### M7 · Homologação integrada do MVP
 
@@ -149,7 +151,7 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 | Concluído | M3 · Cartões e categorias | Calendário, integridade e fluxos validados localmente.                               |
 | Concluído | M4 · Compras              | Cadastro, cronograma e regras de vínculo validados localmente.                       |
 | Concluído | M5 · Assinaturas mensais  | Cadastro, vigências e encerramento validados localmente.                             |
-| Pendente  | M6 · Dashboard            | —                                                                                    |
+| Concluído | M6 · Dashboard            | Projeções, filtros e atualizações validados localmente.                              |
 | Pendente  | M7 · Homologação          | —                                                                                    |
 | Pendente  | M8 · Operação             | —                                                                                    |
 

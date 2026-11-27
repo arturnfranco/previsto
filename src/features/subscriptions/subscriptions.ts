@@ -1,4 +1,5 @@
 import { client } from '../../lib/supabase/client';
+import { readPages } from '../../lib/supabase/readPages';
 import type { Database } from '../../types/database';
 
 export const subscriptionsKey = ['subscriptions'] as const;
@@ -9,13 +10,16 @@ function backend() {
 }
 
 export async function listSubscriptions() {
-  const { data, error } = await backend()
-    .from('subscriptions')
-    .select(
-      'id, name, category_id, start_date, end_date, notes, subscription_versions(card_id, amount_cents, effective_from)',
-    );
-  if (error) throw error;
-  return data;
+  return readPages((after, limit) => {
+    const query = backend()
+      .from('subscriptions')
+      .select(
+        'id, name, category_id, start_date, end_date, notes, subscription_versions(card_id, amount_cents, effective_from)',
+      )
+      .order('id')
+      .limit(limit);
+    return after ? query.gt('id', after) : query;
+  });
 }
 
 export type Subscription = Awaited<
