@@ -104,6 +104,4 @@ Trabalhar em tarefas pequenas e autorizadas, validar localmente e utilizar Conve
 
 ## Produção e operação
 
-Deploy previsto na Vercel a partir da branch `main`, com Supabase remoto e GitHub Actions para integração contínua. Previews hospedados desabilitados; `pnpm preview` permanece disponível localmente. Migrations de produção serão aplicadas manualmente e de forma controlada antes da publicação dependente.
-
-Priorizar infraestrutura gratuita e subdomínio da Vercel. Backups externos semanais, com retenção dos últimos 12 backups bem-sucedidos; mecanismo e armazenamento a definir. Limites dos planos, credenciais, URL de produção e procedimentos operacionais serão verificados no provisionamento.
+O [roteiro de operação](docs/OPERACAO.md) reúne a configuração da Vercel e do Supabase, a ordem de publicação e os passos para backup e recuperação. A publicação usa a branch `main` e o proprietário aplica migrations de produção antes de publicar o frontend que depende delas. O backup é manual, com envio do arquivo criptografado ao Google Drive pessoal. O ensaio de restauração passou localmente. A publicação e o primeiro backup real seguem pendentes no M8.

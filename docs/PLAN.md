@@ -1,6 +1,6 @@
 # Plano de implementação do Previsto
 
-**Situação em 26/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M7 concluídos com validação local registrada abaixo. M8 aguarda autorização.
+**Situação em 27/11/2026.** Plano revisado com base no PRD v1.1 aprovado, presente no commit `f61e601` e citado na arquitetura. Plano aprovado pelo proprietário. M1 a M7 concluídos com validação local registrada abaixo. M8 em andamento.
 
 **Referências.** O comportamento e os identificadores RF, RN, RNF e CA vêm do [PRD](PRD.md), as decisões técnicas da [arquitetura](ARCHITECTURE.md), o fluxo de trabalho do [AGENTS.md](../AGENTS.md) e a operação do [README](../README.md). Os intervalos de identificadores abaixo são inclusivos.
 
@@ -12,13 +12,11 @@ A principal condição de viabilidade é conseguir reproduzir um vencimento anti
 
 Os documentos concordam sobre escopo, stack, privacidade, cálculo sob demanda e operação. O README descreve a estrutura futura e distingue o preview local da publicação remota. O fluxo com branches e PRs da arquitetura é compatível com o usuário gerenciar Git. O PRD v1.1 e a arquitetura concordam sobre as regras financeiras consolidadas na seção 10 do PRD. O modelo de calendário aprovado no M3 está registrado no PRD e na arquitetura. Compatibilidade das versões de ferramentas, resultados dos testes e restauração de backup dependem de execução posterior.
 
-## Decisões em aberto
+## Decisões do MVP
 
-Os identificadores do diagnóstico inicial foram preservados. D01 foi encerrada pela confirmação da versão. D02 foi encerrada quando o proprietário aprovou calcular o fechamento por antecedência em dias corridos em relação ao vencimento. D03 a D05 e D09 foram decididas no M3. D06, D07, D08, D10 e D11 foram resolvidas pelo PRD v1.1 e seus resultados estão nos critérios dos marcos. Para as questões abaixo, registrar a decisão e um exemplo quando a tarefa correspondente for autorizada. Elas não bloqueiam a preparação do ambiente local.
+Os identificadores do diagnóstico inicial foram preservados. D01 foi encerrada pela confirmação da versão. D02 foi encerrada quando o proprietário aprovou calcular o fechamento por antecedência em dias corridos em relação ao vencimento. D03 a D05 e D09 foram decididas no M3. D06, D07, D08, D10 e D11 foram resolvidas pelo PRD v1.1 e seus resultados estão nos critérios dos marcos.
 
-| ID  | Evidência e questão a resolver                                                                                                                                                                                                            | Quando é necessária                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| D12 | RNF-007 e arquitetura §9 fixam backup externo semanal e retenção dos últimos 12 backups bem-sucedidos. Definir armazenamento, executor, gestão das credenciais e recuperação de Auth. Verificar os limites dos planos no provisionamento. | M8, antes de provisionar ou confiar dados reais ao serviço. |
+**D12 aprovada.** Backup criptografado semanal feito manualmente pelo proprietário, com envio pelo navegador a uma pasta privada do Google Drive pessoal e retenção das últimas 12 cópias bem-sucedidas. A chave privada fica guardada separadamente. A recuperação de Auth usa uma nova conta administrativa, conforme o [roteiro de operação](OPERACAO.md).
 
 Os seis conjuntos de dados da arquitetura §5 são o modelo lógico **proposto**. Revisar os campos, relacionamentos e restrições do trecho correspondente antes da primeira migration de cada funcionalidade. A aprovação de um marco técnico não resolve por si só as decisões de produto.
 
@@ -145,11 +143,15 @@ Construir primeiro o ambiente local e o acesso privado. Entregar depois cada cad
 
 - [ ] Confirmar disponibilidade, limites e condições dos serviços no provisionamento. Definir URL, projeto Supabase de produção, conta única administrativa, cadastro público desabilitado, URLs de autenticação e conexão HTTPS. Aplicar o catálogo inicial aprovado separadamente dos dados fictícios locais.
 - [ ] Configurar Vercel para produção a partir de `main`, fallback da SPA e previews remotos desabilitados. Disponibilizar ao frontend apenas URL e chave pública do Supabase. Conferir separação de ambientes e acesso às credenciais operacionais.
-- [ ] Documentar sequência de release. O proprietário confere o alvo, testa migrations localmente e aplica as de produção antes do merge/publicação dependente, preservando compatibilidade com o frontend em uso. Dividir mudanças incompatíveis em etapas e fazer backup antes das destrutivas. Planejar recuperação de banco separadamente da reversão do frontend.
+- [x] Documentar sequência de release. O proprietário confere o alvo, testa migrations localmente e aplica as de produção antes do merge/publicação dependente, preservando compatibilidade com o frontend em uso. Dividir mudanças incompatíveis em etapas e fazer backup antes das destrutivas. Planejar recuperação de banco separadamente da reversão do frontend.
 - [ ] Configurar backup externo semanal privado e criptografado. Definir cobertura de esquema, dados e recuperação de Auth, onde ficam as credenciais, como detectar falhas e como descartar cópias antigas. Reter os últimos 12 backups **bem-sucedidos**. Ensaiar restauração em ambiente isolado e registrar o resultado sem expor dados.
 - [ ] Após publicação autorizada, o proprietário verifica login, rota interna acessada diretamente e fluxos essenciais. Registrar no README o procedimento operacional efetivamente validado.
 
 **Saída verificável.** Produção acessível na URL aprovada, autenticação privada e navegação direta verificadas, primeiro backup bem-sucedido, política de retenção configurada e recuperação demonstrada em ambiente isolado. Distinguir política configurada de histórico de 12 execuções, que se forma com o uso.
+
+**Evidências locais.** O [roteiro de operação](OPERACAO.md) documenta publicação, rollback, exportação e restauração. Instalou-se com lockfile congelado via Corepack e passaram `pnpm check` com 24 testes, o build e a leitura das cinco rotas diretas e dos assets no preview local. O backup foi criptografado em uma instância Supabase descartável e restaurado em outra com uma nova conta. A verificação comparou as seis tabelas pelo acesso autenticado, preservou as inativações e confirmou a recusa de restauração sobre um destino preenchido. As duas instâncias foram encerradas.
+
+A publicação e o primeiro backup manual com dados de produção seguem pendentes.
 
 ## Testes, riscos e evidências de conclusão
 
@@ -175,6 +177,6 @@ Em cada entrega, registrar aqui comandos executados, resultados e limitações. 
 | Concluído             | M5 · Assinaturas mensais  | Cadastro, vigências e encerramento validados localmente.                             |
 | Concluído             | M6 · Dashboard            | Projeções, filtros e atualizações validados localmente.                              |
 | Homologado localmente | M7 · Homologação          | Suítes aprovadas em ambiente local. Execução no GitHub pendente.                     |
-| Pendente              | M8 · Operação             | —                                                                                    |
+| Parcial               | M8 · Operação             | Preparação local verificada. Publicação e primeiro backup manual pendentes.          |
 
 As caixas em cada marco acompanham as tarefas. Ao concluir uma, marcar apenas o que foi efetivamente entregue. Atualizar o estado do marco e a referência à evidência após verificar seu critério de saída.
